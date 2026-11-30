@@ -629,11 +629,6 @@ fun TodayEmptyState(
             AppButton(
                 text = stringResource(R.string.today_add_routine),
                 onClick = onAddRoutine,
-                modifier = Modifier.glowPulse(
-                    glowColor = MaterialTheme.colorScheme.primary,
-                    cornerRadius = 16.dp,
-                    maxAlpha = 0.34f,
-                ),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Add,
@@ -782,11 +777,6 @@ fun TasksEmptyState(
                 text = stringResource(R.string.tasks_add_task),
                 onClick = onAddTask,
                 variant = AppButtonVariant.Tonal,
-                modifier = Modifier.glowPulse(
-                    glowColor = MaterialTheme.colorScheme.primary,
-                    cornerRadius = 16.dp,
-                    maxAlpha = 0.28f,
-                ),
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Rounded.Add,
@@ -986,7 +976,6 @@ private fun StatTileFrame(
     AppCard(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
     ) {
         Column(
             modifier = Modifier.padding(

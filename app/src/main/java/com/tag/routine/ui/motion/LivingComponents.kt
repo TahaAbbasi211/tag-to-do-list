@@ -106,18 +106,22 @@ fun AuroraBackground(
             .then(canvasModifier)
             .clipToBounds(),
     ) {
-        Spacer(
-            modifier = Modifier
-                .matchParentSize()
-                .clearAndSetSemantics {}
-                .drawWithCache {
-                    val brush = Brush.verticalGradient(
-                        0f to tint.copy(alpha = 0.06f),
-                        0.30f to Color.Transparent,
-                    )
-                    onDrawBehind { drawRect(brush) }
-                },
-        )
+        // The brand wash belongs to full-screen canvases only: inside a card the parent already
+        // supplies the white surface, so painting a tint here would muddy it.
+        if (baseColor != Color.Transparent) {
+            Spacer(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clearAndSetSemantics {}
+                    .drawWithCache {
+                        val brush = Brush.verticalGradient(
+                            0f to tint.copy(alpha = 0.06f),
+                            0.30f to Color.Transparent,
+                        )
+                        onDrawBehind { drawRect(brush) }
+                    },
+            )
+        }
         content()
     }
 }

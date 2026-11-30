@@ -6,7 +6,7 @@
     <!-- Navigation -->
     <string name="nav_today">Aujourd\'hui</string>
     <string name="nav_tasks">Tâches</string>
-    <string name="nav_focus">Concentration</string>
+    <string name="nav_focus">Focus</string>
     <string name="nav_insights">Statistiques</string>
     <string name="nav_settings">Réglages</string>
 

@@ -124,6 +124,7 @@ import com.tag.routine.ui.motion.pressScale
 import com.tag.routine.ui.motion.rememberTagHaptics
 import com.tag.routine.ui.motion.staggeredEnter
 import com.tag.routine.ui.theme.PaletteDef
+import com.tag.routine.ui.theme.TagMetrics
 import com.tag.routine.ui.theme.spacing
 import com.tag.routine.ui.theme.tagBrand
 import java.util.Locale
@@ -231,11 +232,11 @@ fun SettingsScreen(
                 label = { Text(stringResource(R.string.settings_your_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.small,
+                shape = RoundedCornerShape(TagMetrics.controlRadius),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                 ),
             )

@@ -362,7 +362,7 @@ fun TasksScreen(
                 .pressScale(pressedScale = 0.92f, haptic = HapticKind.TICK),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            shape = RoundedCornerShape(20.dp),
+            shape = CircleShape,
         ) {
             Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.tasks_add_task))
         }

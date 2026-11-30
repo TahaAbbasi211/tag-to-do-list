@@ -412,7 +412,6 @@ fun TodayScreen(
                     RoutineListCard(
                         items = laterItems,
                         appLocale = appLocale,
-                        showTime = true,
                         showCheck = false,
                         onToggle = { item -> onToggleRoutine(item.routine.id, !item.done) },
                         onRowAction = RowActions(
@@ -441,7 +440,6 @@ fun TodayScreen(
                         RoutineListCard(
                             items = doneItems,
                             appLocale = appLocale,
-                            showTime = false,
                             showCheck = true,
                             onToggle = { item -> onToggleRoutine(item.routine.id, !item.done) },
                             onRowAction = RowActions(
@@ -780,7 +778,6 @@ private fun DueNowCard(
                 TodayItemRow(
                     item = item,
                     appLocale = appLocale,
-                    showTime = false,
                     showCheck = true,
                     showDivider = index != items.lastIndex,
                     onToggle = { onToggle(item) },
@@ -919,7 +916,6 @@ private fun CopyYesterdayRow(
 private fun RoutineListCard(
     items: List<TodayRoutine>,
     appLocale: Locale,
-    showTime: Boolean,
     showCheck: Boolean,
     onToggle: (TodayRoutine) -> Unit,
     onRowAction: RowActions,
@@ -935,7 +931,6 @@ private fun RoutineListCard(
                 TodayItemRow(
                     item = item,
                     appLocale = appLocale,
-                    showTime = showTime,
                     showCheck = showCheck,
                     showDivider = index != items.lastIndex,
                     onToggle = { onToggle(item) },
@@ -1131,7 +1126,6 @@ private fun MilestoneBanner(
 private fun TodayItemRow(
     item: TodayRoutine,
     appLocale: Locale,
-    showTime: Boolean,
     showCheck: Boolean,
     showDivider: Boolean,
     onToggle: () -> Unit,
@@ -1257,14 +1251,6 @@ private fun TodayItemRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (done) 0.7f else 1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (showTime && !done && timeLabel != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = timeLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (showCheck) {

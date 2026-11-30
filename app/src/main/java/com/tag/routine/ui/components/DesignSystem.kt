@@ -382,7 +382,10 @@ fun AppChip(
             .semantics { this.selected = selected },
         shape = shape,
         color = animatedBg,
-        border = BorderStroke(1.dp, animatedBorderColor),
+        // v2.4 keeps idle chips borderless: the white pill already separates itself from the
+        // lavender canvas, and the outline made filter rows look busy.
+        border = if (selected) BorderStroke(1.dp, animatedBorderColor) else null,
+        shadowElevation = if (selected) 0.dp else 1.dp,
         onClick = {
             haptics(HapticKind.TICK)
             onClick?.invoke()

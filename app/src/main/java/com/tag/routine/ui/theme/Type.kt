@@ -183,7 +183,7 @@ val TagTypography = Typography(
  * Modern shapes with larger, smoother rounded corners for an elevated and soft tactile aesthetic.
  */
 val TagShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(16.dp),
     small = RoundedCornerShape(16.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
