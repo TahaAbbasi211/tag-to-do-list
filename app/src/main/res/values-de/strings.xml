@@ -511,4 +511,17 @@
     <string name="routine_editor_preview_placeholder">Dein Routinen-Titel</string>
     <string name="backup_working_export">Backup wird exportiert…</string>
     <string name="backup_working_import">Backup wird wiederhergestellt…</string>
+
+    <!-- Today (v2.4 redesign) -->
+    <string name="today_due_now">Jetzt fällig</string>
+    <string name="today_later_today">Später heute</string>
+    <string name="today_completed">Erledigt</string>
+    <string name="today_week_summary">%1$s diese Woche · %2$d von %3$d erledigt</string>
+    <string name="today_week_empty">Diese Woche noch nichts erledigt</string>
+    <string name="today_done_line">%1$s · %2$s erledigt</string>
+    <string name="today_skip">Überspringen</string>
+    <string name="today_overdue_title">%1$d überfällig</string>
+    <string name="today_review">Prüfen</string>
+    <string name="today_left_count">%1$d heute übrig</string>
+    <string name="today_no_matches">Keine Routinen für „%1$s“</string>
 </resources>

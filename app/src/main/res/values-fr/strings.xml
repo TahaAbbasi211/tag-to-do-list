@@ -511,4 +511,17 @@
     <string name="routine_editor_preview_placeholder">Titre de votre routine</string>
     <string name="backup_working_export">Exportation de la sauvegarde…</string>
     <string name="backup_working_import">Restauration de la sauvegarde…</string>
+
+    <!-- Today (v2.4 redesign) -->
+    <string name="today_due_now">À faire maintenant</string>
+    <string name="today_later_today">Plus tard aujourd’hui</string>
+    <string name="today_completed">Terminé</string>
+    <string name="today_week_summary">%1$s cette semaine · %2$d sur %3$d terminées</string>
+    <string name="today_week_empty">Rien de terminé cette semaine</string>
+    <string name="today_done_line">%1$s · %2$s terminé</string>
+    <string name="today_skip">Passer</string>
+    <string name="today_overdue_title">%1$d en retard</string>
+    <string name="today_review">Voir</string>
+    <string name="today_left_count">%1$d restantes aujourd’hui</string>
+    <string name="today_no_matches">Aucune routine pour « %1$s »</string>
 </resources>

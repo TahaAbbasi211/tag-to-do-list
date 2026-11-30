@@ -959,8 +959,6 @@ private fun SettingsSection(
         AppCard(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.large,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             onClick = onCardClick,
         ) {
             Column(modifier = Modifier.padding(spacing.lg)) {

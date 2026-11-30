@@ -127,8 +127,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 EmptyState(
                     icon = {
@@ -189,8 +187,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 AuroraBackground(
                     colors = brand.auroraColors,
@@ -325,8 +321,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 Column(modifier = Modifier.padding(spacing.lg)) {
                     SectionHeader(
@@ -410,8 +404,6 @@ private fun InsightsContent(state: UiState) {
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                 ) {
                     Column(modifier = Modifier.padding(spacing.lg)) {
                         SectionHeader(title = stringResource(R.string.insights_streak_forecast))
@@ -453,8 +445,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 Column(modifier = Modifier.padding(spacing.lg)) {
                     SectionHeader(
@@ -475,8 +465,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 Column(modifier = Modifier.padding(spacing.lg)) {
                     SectionHeader(
@@ -499,8 +487,6 @@ private fun InsightsContent(state: UiState) {
                 AppCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                 ) {
                     Column(modifier = Modifier.padding(spacing.lg)) {
                         SectionHeader(
@@ -533,8 +519,6 @@ private fun InsightsContent(state: UiState) {
             AppCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
             ) {
                 Column(
                     modifier = Modifier.padding(spacing.lg),
@@ -729,8 +713,6 @@ private fun WeeklyReportCard(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
         Column(
             modifier = Modifier.padding(spacing.lg),

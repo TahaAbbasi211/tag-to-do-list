@@ -72,6 +72,7 @@ import com.tag.routine.ui.motion.TagMotion
 import com.tag.routine.ui.motion.breathing
 import com.tag.routine.ui.motion.pressScale
 import com.tag.routine.ui.motion.rememberTagHaptics
+import com.tag.routine.ui.theme.TagMetrics
 import com.tag.routine.ui.theme.spacing
 import com.tag.routine.ui.theme.tagBrand
 import java.util.Locale
@@ -81,48 +82,39 @@ import java.util.Locale
 // ==================================================================
 
 /**
- * Modern card container with subtle elevation, delicate border, and soft rounded corners.
- * Adapts to depth surfaces in light and dark modes.
+ * The v2.4 surface: a pure-white card on the lavender canvas, lifted only by a soft
+ * shadow (no visible outline, no tonal tint). Keeps the familiar [AppCard] slot so
+ * every screen in the app inherits the new material at once.
  */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.large,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+    shape: Shape = RoundedCornerShape(TagMetrics.cardRadius),
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-    elevation: Dp = 1.dp,
+    border: BorderStroke? = null,
+    elevation: Dp = 2.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (onClick != null) {
-        val interactionSource = remember { MutableInteractionSource() }
-
-        Card(
-            onClick = onClick,
-            modifier = modifier.pressScale(pressedScale = 0.985f, interactionSource = interactionSource),
-            shape = shape,
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-            ),
-            border = border,
-            elevation = CardDefaults.cardElevation(defaultElevation = elevation),
-            interactionSource = interactionSource,
-            content = content,
-        )
-    } else {
-        Card(
-            modifier = modifier,
-            shape = shape,
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-            ),
-            border = border,
-            elevation = CardDefaults.cardElevation(defaultElevation = elevation),
-            content = content,
-        )
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        modifier = if (onClick != null) {
+            modifier.pressScale(pressedScale = 0.985f, interactionSource = interactionSource)
+        } else {
+            modifier
+        },
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        border = border,
+        tonalElevation = 0.dp,
+        shadowElevation = elevation,
+        onClick = onClick ?: {},
+        enabled = onClick != null,
+        interactionSource = if (onClick != null) interactionSource else null,
+    ) {
+        Column(content = content)
     }
 }
 
@@ -190,8 +182,8 @@ fun SectionHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.semantics { heading() },
             )
@@ -233,7 +225,7 @@ fun AppButton(
     loading: Boolean = false,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
-    shape: Shape = MaterialTheme.shapes.medium,
+    shape: Shape = RoundedCornerShape(TagMetrics.controlRadius),
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scaleMod = Modifier.pressScale(
@@ -242,7 +234,7 @@ fun AppButton(
         interactionSource = interactionSource,
     )
 
-    val contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+    val contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
 
     val buttonContent: @Composable () -> Unit = {
         Row(
@@ -266,7 +258,9 @@ fun AppButton(
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
             )
             if (!loading) {
                 trailingIcon?.invoke()
@@ -312,8 +306,8 @@ fun AppButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
             ) { buttonContent() }
         }
@@ -357,7 +351,7 @@ fun AppChip(
     val haptics = rememberTagHaptics()
     val chipSpec = if (level.isOff) TagMotion.instantTween<Color>(0) else TagMotion.quickTween()
     val animatedBg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
         animationSpec = chipSpec,
         label = "chip-bg",
     )
@@ -367,7 +361,7 @@ fun AppChip(
         label = "chip-content",
     )
     val animatedBorderColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         animationSpec = chipSpec,
         label = "chip-border",
     )
@@ -396,7 +390,7 @@ fun AppChip(
         enabled = onClick != null,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -587,10 +581,10 @@ fun <T> AppBottomNav(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 2.dp,
-        shadowElevation = 6.dp,
-        border = BorderStroke(1.dp, brand.cardBorder),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 10.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (brand.isDark) 1f else 0.5f)),
     ) {
         Box(
             modifier = Modifier
@@ -613,8 +607,9 @@ fun <T> AppBottomNav(
                             val offset = animatedIndexState.value * stepPx
                             translationX = if (isRtl) -offset else offset
                         }
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                        .padding(vertical = 5.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .clearAndSetSemantics {},
                 )
             }
@@ -650,7 +645,7 @@ fun <T> AppBottomNav(
                             .clip(RoundedCornerShape(22.dp))
                             .then(
                                 if (selected && barSize.width == 0) {
-                                    Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                                    Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
                                 } else {
                                     Modifier
                                 },
@@ -664,24 +659,21 @@ fun <T> AppBottomNav(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Crossfade(
-                            targetState = selected,
-                            animationSpec = if (level.isOff) TagMotion.instantTween(0) else TagMotion.quickTween(),
-                            label = "nav-icon-morph",
-                        ) { isSelected ->
-                            Icon(
-                                imageVector = if (isSelected) item.selectedIcon else item.icon,
-                                contentDescription = item.label,
-                                tint = animatedTint,
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .graphicsLayer {
-                                        val s = iconScaleState.value
-                                        scaleX = s
-                                        scaleY = s
-                                    },
-                            )
-                        }
+                        Icon(
+                            // The redesign keeps the thin outline set for every state;
+                            // selection is carried by the pill, the accent tint and the
+                            // heavier label, so the bar stays calm.
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            tint = animatedTint,
+                            modifier = Modifier
+                                .size(23.dp)
+                                .graphicsLayer {
+                                    val s = iconScaleState.value
+                                    scaleX = s
+                                    scaleY = s
+                                },
+                        )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = item.label,

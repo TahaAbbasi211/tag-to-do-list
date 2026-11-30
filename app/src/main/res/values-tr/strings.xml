@@ -511,4 +511,17 @@
     <string name="routine_editor_preview_placeholder">Rutininizin başlığı</string>
     <string name="backup_working_export">Yedek dışa aktarılıyor…</string>
     <string name="backup_working_import">Yedek geri yükleniyor…</string>
+
+    <!-- Today (v2.4 redesign) -->
+    <string name="today_due_now">Şimdi sırası</string>
+    <string name="today_later_today">Bugün daha sonra</string>
+    <string name="today_completed">Tamamlanan</string>
+    <string name="today_week_summary">%1$s bu hafta · %3$d görevden %2$d tamam</string>
+    <string name="today_week_empty">Bu hafta henüz tamamlanan yok</string>
+    <string name="today_done_line">%1$s · %2$s tamamlandı</string>
+    <string name="today_skip">Atla</string>
+    <string name="today_overdue_title">%1$d geciken</string>
+    <string name="today_review">İncele</string>
+    <string name="today_left_count">Bugün %1$d kaldı</string>
+    <string name="today_no_matches">“%1$s” ile eşleşen rutin yok</string>
 </resources>

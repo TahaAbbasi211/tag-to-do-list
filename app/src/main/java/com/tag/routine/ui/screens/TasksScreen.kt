@@ -84,6 +84,7 @@ import com.tag.routine.ui.motion.TagMotion
 import com.tag.routine.ui.motion.glowPulse
 import com.tag.routine.ui.motion.pressScale
 import com.tag.routine.ui.motion.staggeredEnter
+import com.tag.routine.ui.theme.TagMetrics
 import com.tag.routine.ui.theme.spacing
 import com.tag.routine.ui.theme.tagBrand
 import java.time.LocalDate
@@ -170,12 +171,12 @@ fun TasksScreen(
                     }
                 },
                 singleLine = true,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(TagMetrics.controlRadius),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent,
                 ),
             )
 
@@ -428,7 +429,6 @@ private fun TaskRowCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         containerColor = cardBg,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
         Row(
             modifier = Modifier

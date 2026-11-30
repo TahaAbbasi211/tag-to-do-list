@@ -511,4 +511,17 @@
     <string name="routine_editor_preview_placeholder">Your routine title</string>
     <string name="backup_working_export">Exporting backup…</string>
     <string name="backup_working_import">Restoring backup…</string>
+
+    <!-- Today (v2.4 redesign) -->
+    <string name="today_due_now">Due now</string>
+    <string name="today_later_today">Later Today</string>
+    <string name="today_completed">Completed</string>
+    <string name="today_week_summary">%1$s this week · %2$d of %3$d done</string>
+    <string name="today_week_empty">Nothing completed this week yet</string>
+    <string name="today_done_line">%1$s · %2$s done</string>
+    <string name="today_skip">Skip</string>
+    <string name="today_overdue_title">%1$d overdue</string>
+    <string name="today_review">Review</string>
+    <string name="today_left_count">%1$d left today</string>
+    <string name="today_no_matches">No routines match “%1$s”</string>
 </resources>

@@ -1,25 +1,13 @@
 package com.tag.routine.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,36 +19,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -69,74 +55,84 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tag.routine.R
+import com.tag.routine.data.CalendarType
 import com.tag.routine.data.Dates
 import com.tag.routine.data.Groups
 import com.tag.routine.data.RoutineColors
 import com.tag.routine.data.RoutineEmojis
 import com.tag.routine.data.RoutineEntity
-import com.tag.routine.data.TodayNudge
-import com.tag.routine.ui.RoutineGroupSection
+import com.tag.routine.ui.DueState
+import com.tag.routine.ui.TaskRow
 import com.tag.routine.ui.TodayRoutine
 import com.tag.routine.ui.UiState
 import com.tag.routine.ui.components.AppButton
 import com.tag.routine.ui.components.AppButtonVariant
 import com.tag.routine.ui.components.AppCard
-import com.tag.routine.ui.components.LargeScreenFrame
-import com.tag.routine.ui.components.SectionHeader
+import com.tag.routine.ui.components.AppChip
+import com.tag.routine.ui.components.DayAdherenceStrip
 import com.tag.routine.ui.components.SwipeToDelete
-import com.tag.routine.ui.components.TimelineRoutineItem
-import com.tag.routine.ui.components.TodayEmptyState
-import com.tag.routine.ui.components.WeekStrip
 import com.tag.routine.ui.editors.CopyToDayDialog
 import com.tag.routine.ui.i18n.ProvideAppLocale
-import com.tag.routine.ui.motion.AnimatedRing
 import com.tag.routine.ui.motion.AnimationLevel
-import com.tag.routine.ui.motion.AuroraBackground
 import com.tag.routine.ui.motion.ConfettiBurst
-import com.tag.routine.ui.motion.CountUpText
-import com.tag.routine.ui.motion.GlassCard
 import com.tag.routine.ui.motion.HapticKind
 import com.tag.routine.ui.motion.LocalAnimationLevel
-import com.tag.routine.ui.motion.LocalMotionRevealRegistry
 import com.tag.routine.ui.motion.SparkleBurst
 import com.tag.routine.ui.motion.StreakFlame
-import com.tag.routine.ui.motion.StreakMilestones
 import com.tag.routine.ui.motion.TagMotion
 import com.tag.routine.ui.motion.pressScale
 import com.tag.routine.ui.motion.rememberTagHaptics
+import com.tag.routine.ui.theme.TagMetrics
 import com.tag.routine.ui.theme.spacing
 import com.tag.routine.ui.theme.tabularNumbers
 import com.tag.routine.ui.theme.tagBrand
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Streaks worth celebrating with a banner. */
+private val STREAK_MILESTONES = listOf(7, 14, 30, 60, 100, 180, 365)
+
+/**
+ * Today — the v2.4 redesign.
+ *
+ * The screen is a calm, single-column canvas: a greeting/date header with quick actions,
+ * a seven-day adherence strip, a week summary line, and then white cards that answer one
+ * question each — *what is due now*, *what is waiting*, and *what is already done*.
+ */
 @Composable
 fun TodayScreen(
     state: UiState,
     onToggleRoutine: (String, Boolean) -> Unit,
-    onSelectDate: (java.time.LocalDate) -> Unit,
+    onSelectDate: (LocalDate) -> Unit,
     onAddRoutine: () -> Unit,
     onEditRoutine: (RoutineEntity) -> Unit,
     onDeleteRoutine: (RoutineEntity) -> Unit,
@@ -146,1198 +142,1298 @@ fun TodayScreen(
     onOpenTemplates: () -> Unit = {},
     onDismissTemplatesCard: () -> Unit = {},
     onCopyPreviousDay: () -> Unit = {},
-    onCopyRoutineToDays: (String, List<java.time.LocalDate>) -> Unit = { _, _ -> },
+    onCopyRoutineToDays: (String, List<LocalDate>) -> Unit = { _, _ -> },
+    onOpenTasks: () -> Unit = {},
 ) {
+    val brand = tagBrand()
+    val spacing = MaterialTheme.spacing
+    val level = LocalAnimationLevel.current
+    val haptics = rememberTagHaptics()
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val calendarType = state.settings.calendarType
     val today = state.today
     val selected = state.selectedDate
     val isToday = selected == today
-    val context = LocalContext.current
-    val resources = context.resources
-    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-
-    // Build the greeting: cap the name so the line never overflows the hero card.
-    val rawGreeting = if (isToday) {
-        Dates.greetingWithName(
-            name = state.settings.userName.take(18),
-            resources = resources,
-        )
-    } else {
-        Dates.relativeDayLabel(
-            date = selected,
-            today = today,
-            resources = resources,
-            locale = appLocale,
-            calendarType = state.settings.calendarType,
-        )
-    }
-    val greetingText = Dates.formatDigits(rawGreeting, appLocale)
-
-    // The hero card's second line reacts to the clock and to how much of the day is done.
-    // The wording lives in the five string files; only the choice is decided here.
-    val nudge = TodayNudge.forDay(
-        hour = java.time.LocalTime.now().hour,
-        total = state.routineCount,
-        completed = state.completedCount,
-    )
-    val nudgeText = Dates.formatDigits(
-        stringResource(
-            when (nudge) {
-                TodayNudge.EMPTY -> R.string.nudge_empty
-                TodayNudge.ALL_DONE -> R.string.nudge_all_done
-                TodayNudge.ONE_LEFT -> R.string.nudge_one_left
-                TodayNudge.NIGHT -> R.string.nudge_night
-                TodayNudge.MORNING -> R.string.nudge_morning
-                TodayNudge.HALFWAY -> R.string.nudge_halfway
-                TodayNudge.KEEP_GOING -> R.string.nudge_keep_going
-            },
-        ),
-        appLocale,
-    )
-
-    val showSearch = state.routineCount > 8
-    var query by remember { mutableStateOf("") }
-
-    // The item whose "copy to another day" sheet is open, if any.
-    var copyTarget by remember { mutableStateOf<RoutineEntity?>(null) }
-
-    // Filter routines by the search box; group sections with no match disappear.
-    val visibleGroups = remember(state.groups, query, showSearch) {
-        if (!showSearch || query.isBlank()) {
-            state.groups
-        } else {
-            val needle = query.trim().lowercase()
-            state.groups.mapNotNull { section ->
-                val hits = section.items.filter { it.routine.title.lowercase().contains(needle) }
-                if (hits.isEmpty()) null else section.copy(items = hits)
-            }
-        }
-    }
-
-    val upNextRoutineId = remember(visibleGroups) {
-        visibleGroups.asSequence().flatMap { it.items.asSequence() }.firstOrNull { !it.done }?.routine?.id
-    }
-
-    // Track day navigation direction so timeline rows slide from the matching edge.
     val selectedIso = Dates.iso(selected)
-    var lastSeenDate by remember { mutableStateOf(selected) }
-    var lastDayDirection by remember { mutableIntStateOf(0) }
-    val dayDirection = if (selected != lastSeenDate) {
-        val dir = selected.compareTo(lastSeenDate).coerceIn(-1, 1)
-        lastDayDirection = dir
-        lastSeenDate = selected
-        dir
-    } else {
-        lastDayDirection
-    }
 
-    val level = LocalAnimationLevel.current
-    val haptics = rememberTagHaptics()
-    val brand = tagBrand()
-    val density = LocalDensity.current
-    val stackHero = density.fontScale > 1.35f
-    val listState = rememberLazyListState()
-    val collapseThresholdPx = remember(density) { with(density) { 128.dp.toPx() } }
-
-    val showCompactHero by remember {
-        derivedStateOf {
-            state.groups.isNotEmpty() &&
-                (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > collapseThresholdPx)
-        }
-    }
-    val fabCollapsed by remember {
-        derivedStateOf {
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 48
-        }
-    }
-
-    // 100% completion celebration: fires at most once per ISO date when transitioning to 100%.
-    val is100Percent = state.routineCount > 0 && state.progress >= 1f
-    var celebratedDates by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    var lastProgressKey by remember { mutableStateOf(selectedIso to is100Percent) }
-    var celebrateActive by remember { mutableStateOf(false) }
-    var celebrateSeed by remember { mutableLongStateOf(0L) }
-    var ringPulseCount by remember { mutableIntStateOf(0) }
-    val heroFlashAlpha = remember { Animatable(0f) }
-
-    LaunchedEffect(selectedIso, is100Percent) {
-        val (prevIso, prevComplete) = lastProgressKey
-        lastProgressKey = selectedIso to is100Percent
-        if (prevIso == selectedIso && !prevComplete && is100Percent && selectedIso !in celebratedDates) {
-            celebratedDates = celebratedDates + selectedIso
-            celebrateSeed = System.currentTimeMillis()
-            celebrateActive = true
-            ringPulseCount++
-            haptics(HapticKind.CELEBRATE)
-            if (level.allowsMotion) {
-                launch {
-                    heroFlashAlpha.snapTo(0f)
-                    heroFlashAlpha.animateTo(0.28f, TagMotion.instantTween())
-                    heroFlashAlpha.animateTo(0f, TagMotion.emphasizedTween())
-                }
-            }
-        } else if (prevIso != selectedIso || !is100Percent) {
-            celebrateActive = false
-        }
-    }
-
-    // Streak bump when completing items raises the streak.
-    val streak = state.insights?.currentStreak ?: 0
-    var previousStreak by remember { mutableIntStateOf(streak) }
-    val streakBumpScale = remember { Animatable(1f) }
-    LaunchedEffect(streak, level) {
-        if (streak > previousStreak && level.allowsMotion) {
-            streakBumpScale.snapTo(1f)
-            streakBumpScale.animateTo(1.16f, TagMotion.instantTween())
-            streakBumpScale.animateTo(1f, TagMotion.bouncySpring())
-        }
-        previousStreak = streak
-    }
-
-    val activeMilestone = StreakMilestones.milestoneFor(streak)
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var copyTarget by remember { mutableStateOf<RoutineEntity?>(null) }
+    var completedExpanded by rememberSaveable { mutableStateOf(true) }
     var dismissedMilestone by rememberSaveable { mutableIntStateOf(0) }
+    var dueNowSkipped by rememberSaveable(selectedIso) { mutableStateOf(false) }
+    var celebrate by remember { mutableStateOf(false) }
+    var celebrateSeed by remember { mutableLongStateOf(0L) }
+    var sawIncomplete by rememberSaveable(selectedIso) { mutableStateOf(false) }
 
-    // FAB entrance spring (played once per session so switching tabs doesn't replay)
-    val revealRegistry = LocalMotionRevealRegistry.current
-    val animateFab = remember { revealRegistry?.consumeFirstReveal("today-fab") ?: true }
-    val fabEntrance = remember { Animatable(if (level.isOff || !animateFab) 1f else 0.72f) }
-    LaunchedEffect(level) {
-        if (level.isOff || !animateFab) {
-            fabEntrance.snapTo(1f)
-        } else {
-            fabEntrance.animateTo(1f, TagMotion.bouncySpring())
+    // "Due now" depends on the wall clock, so refresh the minute window periodically.
+    var nowMinutes by remember { mutableIntStateOf(LocalTime.now().let { it.hour * 60 + it.minute }) }
+    LaunchedEffect(isToday) {
+        while (isToday) {
+            delay(30_000L)
+            val now = LocalTime.now()
+            nowMinutes = now.hour * 60 + now.minute
         }
     }
 
-    val heroProgressDesc = Dates.formatDigits(
-        stringResource(R.string.today_complete_count, state.completedCount, state.routineCount),
-        appLocale,
+    val allItems = state.groups.flatMap { it.items }
+    val trimmedQuery = query.trim()
+    val visibleItems = if (trimmedQuery.isBlank()) {
+        allItems
+    } else {
+        allItems.filter { it.routine.title.contains(trimmedQuery, ignoreCase = true) }
+    }
+    val pendingItems = visibleItems.filter { !it.done }
+    val doneItems = visibleItems.filter { it.done }
+    val plannedItems = filteredPlannedItems(allItems, trimmedQuery)
+
+    val dueCandidates = if (isToday) {
+        pendingItems.filter { item -> item.routine.timeMinutes?.let { it <= nowMinutes } == true }
+    } else {
+        emptyList()
+    }
+    val dueNowItems = if (dueNowSkipped) emptyList() else dueCandidates
+    val dueNowIds = dueNowItems.map { it.routine.id }.toSet()
+    val laterItems = pendingItems.filterNot { it.routine.id in dueNowIds }
+    val lastDone = doneItems
+        .filter { it.routine.timeMinutes != null }
+        .maxByOrNull { it.routine.timeMinutes ?: 0 }
+
+    val overdueTasks = remember(state.tasks) { state.tasks.filter { it.dueState == DueState.OVERDUE } }
+    val allDoneToday = isToday && plannedItems.isNotEmpty() && plannedItems.all { it.done }
+
+    LaunchedEffect(allDoneToday) {
+        if (!allDoneToday) {
+            sawIncomplete = true
+        } else if (sawIncomplete) {
+            sawIncomplete = false
+            celebrateSeed += 1L
+            celebrate = true
+            delay(1500L)
+            celebrate = false
+        }
+    }
+
+    // Weekly adherence, derived from the same daily stats Insights already trusts.
+    val firstDayOfWeek = remember(calendarType, appLocale) { Dates.firstDayOfWeek(calendarType, appLocale) }
+    val weekStart = remember(selected, firstDayOfWeek) { selected.with(TemporalAdjusters.previousOrSame(firstDayOfWeek)) }
+    val weekDates = remember(weekStart) { (0L..6L).map { weekStart.plusDays(it) } }
+    val insightDays = state.insights?.days.orEmpty()
+    val weekStats = weekDates
+        .filter { !it.isAfter(today) }
+        .mapNotNull { date -> insightDays.firstOrNull { it.date == date } }
+    val weekScheduled = weekStats.sumOf { it.scheduled }
+    val weekCompleted = weekStats.sumOf { it.completed }
+    val weekPercent = if (weekScheduled == 0) 0 else ((weekCompleted * 100f) / weekScheduled).roundToInt()
+
+    val streak = state.insights?.currentStreak ?: 0
+    val activeMilestone = if (isToday && streak in STREAK_MILESTONES) streak else 0
+
+    val hasAnyRoutine = state.allRoutines.isNotEmpty() || state.groups.isNotEmpty() || state.routineCount > 0
+    val showTemplatesCard = !state.settings.templatesCardDismissed &&
+        !hasAnyRoutine &&
+        (state.settings.firstLaunchDate.isBlank() || state.settings.firstLaunchDate == Dates.iso(today))
+
+    val headerOverline = if (isToday) {
+        Dates.greetingWithName(state.settings.userName, LocalContext.current.resources)
+    } else {
+        Dates.full(selected, appLocale, calendarType)
+    }
+    val headerTitle = Dates.relativeDayLabel(
+        date = selected,
+        today = today,
+        resources = LocalContext.current.resources,
+        locale = appLocale,
+        calendarType = calendarType,
     )
-    val spacing = MaterialTheme.spacing
 
-    LargeScreenFrame {
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 96.dp),
-            ) {
-                // 0. Living Hero Card on AuroraBackground + GlassCard
-                item(key = "today-hero") {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = spacing.lg, vertical = spacing.md),
-                    ) {
-                        GlassCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(28.dp),
-                            containerColor = Color.Transparent,
-                            rimColors = listOf(
-                                Color.White.copy(alpha = 0.30f),
-                                Color.White.copy(alpha = 0.08f),
-                            ),
-                            elevation = 8.dp,
-                        ) {
-                            AuroraBackground(
-                                colors = brand.auroraColors,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(brand.heroStart, brand.heroMid, brand.heroEnd),
-                                        ),
-                                    ),
-                                parallaxOffsetPx = {
-                                    if (listState.firstVisibleItemIndex == 0) {
-                                        -listState.firstVisibleItemScrollOffset * 0.16f
-                                    } else {
-                                        -80f
-                                    }
-                                },
-                            ) {
-                                // Subtle 100% completion hero color flash
-                                Box(
-                                    modifier = Modifier
-                                        .matchParentSize()
-                                        .graphicsLayer { alpha = heroFlashAlpha.value }
-                                        .background(brand.success)
-                                        .clearAndSetSemantics {},
-                                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = spacing.xs, bottom = 132.dp),
+        ) {
+            item(key = "today-header") {
+                TodayHeader(
+                    overline = headerOverline,
+                    title = headerTitle,
+                    searchOpen = searchOpen,
+                    onToggleSearch = {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) query = ""
+                    },
+                    onAdd = {
+                        haptics(HapticKind.TICK)
+                        onAddRoutine()
+                    },
+                )
+            }
 
-                                val heroRing: @Composable () -> Unit = {
-                                    val ringSize = if (stackHero) 176.dp else 118.dp
-                                    Box(
-                                        modifier = Modifier.size(ringSize),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        AnimatedRing(
-                                            progress = state.progress,
-                                            modifier = Modifier.size(ringSize),
-                                            strokeWidth = 12.dp,
-                                            trackColor = Color.White.copy(alpha = 0.18f),
-                                            startColor = brand.ringStart,
-                                            endColor = brand.ringEnd,
-                                            animateFromZero = true,
-                                            pulseTrigger = ringPulseCount,
-                                            revealKey = "today-hero-ring",
-                                            contentDescription = heroProgressDesc,
-                                        )
-                                        CountUpText(
-                                            value = (state.progress * 100).toInt(),
-                                            format = { pct -> Dates.formatPercent(pct, appLocale) },
-                                            style = MaterialTheme.typography.headlineMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = brand.onHero,
-                                            animateFromZero = true,
-                                            revealKey = "today-hero-count",
-                                        )
-                                    }
-                                }
+            item(key = "today-week-strip") {
+                DayAdherenceStrip(
+                    selected = selected,
+                    today = today,
+                    ratioFor = { date -> state.dayRatios[Dates.iso(date)] ?: 0f },
+                    hasItemsFor = { date -> Dates.iso(date) in state.scheduledDates },
+                    onSelect = onSelectDate,
+                    calendarType = calendarType,
+                    firstDayOfWeek = { date -> date.with(TemporalAdjusters.previousOrSame(firstDayOfWeek)) },
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                )
+            }
 
-                                val heroInfo: @Composable (Modifier) -> Unit = { heroModifier ->
-                                    Column(modifier = heroModifier) {
-                                        StaggeredWordGreeting(
-                                            text = greetingText,
-                                            color = brand.onHero,
-                                            stackHero = stackHero,
-                                        )
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            text = heroProgressDesc,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = brand.onHeroMuted,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Spacer(Modifier.height(6.dp))
-                                        // Dynamic nudge: crossfade + subtle vertical shift on state changes.
-                                        AnimatedContent(
-                                            targetState = nudgeText,
-                                            transitionSpec = {
-                                                if (level.isOff) {
-                                                    ContentTransform(fadeIn(TagMotion.instantTween(0)), fadeOut(TagMotion.instantTween(0)))
-                                                } else if (level == AnimationLevel.REDUCED) {
-                                                    ContentTransform(fadeIn(TagMotion.quickTween()), fadeOut(TagMotion.quickTween()))
-                                                } else {
-                                                    ContentTransform(
-                                                        fadeIn(TagMotion.standardTween()) + slideInVertically(
-                                                            TagMotion.standardTween(),
-                                                        ) { it / 4 },
-                                                        fadeOut(TagMotion.quickTween()) + slideOutVertically(
-                                                            TagMotion.quickTween(),
-                                                        ) { -it / 4 },
-                                                    )
-                                                }
-                                            },
-                                            label = "today-nudge",
-                                        ) { line ->
-                                            Text(
-                                                text = line,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = brand.onHero,
-                                                fontWeight = FontWeight.Medium,
-                                                maxLines = if (stackHero) 4 else 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(12.dp))
-                                        FlowRow(
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                                        ) {
-                                            if (streak > 0) {
-                                                HeroPill(
-                                                    text = Dates.formatDigits(
-                                                        stringResource(R.string.today_streak_days, streak),
-                                                        appLocale,
-                                                    ),
-                                                    contentColor = Color(0xFFFDE68A),
-                                                    accentColor = brand.streak,
-                                                    modifier = Modifier.graphicsLayer {
-                                                        val s = streakBumpScale.value
-                                                        scaleX = s
-                                                        scaleY = s
-                                                    },
-                                                    leading = {
-                                                        StreakFlame(
-                                                            modifier = Modifier.size(16.dp),
-                                                            outerColor = brand.streak,
-                                                            innerColor = Color(0xFFFEF08A),
-                                                        )
-                                                    },
-                                                )
-                                            }
-                                            if (is100Percent) {
-                                                HeroPill(
-                                                    text = stringResource(R.string.today_all_done_celebration),
-                                                    contentColor = Color(0xFFA7F3D0),
-                                                    accentColor = brand.success,
-                                                    modifier = Modifier.semantics {
-                                                        liveRegion = LiveRegionMode.Polite
-                                                    },
-                                                )
-                                            }
-                                            HeroPill(
-                                                text = "⏱ " + Dates.formatDigits(
-                                                    stringResource(
-                                                        R.string.today_focus_time,
-                                                        Dates.formatDuration(state.focusSummary.todayMinutes, resources, appLocale),
-                                                    ),
-                                                    appLocale,
-                                                ),
-                                                contentColor = Color(0xFFE0E7FF),
-                                                accentColor = brand.ringStart,
-                                                onClick = onStartFocus,
-                                            )
-                                            HeroPill(
-                                                text = "▶ " + stringResource(R.string.today_focus_start),
-                                                contentColor = Color.White,
-                                                accentColor = Color.White,
-                                                onClick = onStartFocus,
-                                            )
-                                        }
-                                    }
-                                }
+            item(key = "today-week-summary") {
+                WeekSummaryRow(
+                    summary = if (weekScheduled == 0) {
+                        stringResource(R.string.today_week_empty)
+                    } else {
+                        stringResource(
+                            R.string.today_week_summary,
+                            Dates.formatPercent(weekPercent, appLocale),
+                            weekCompleted,
+                            weekScheduled,
+                        )
+                    },
+                    streak = streak,
+                    modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                )
+            }
 
-                                if (stackHero) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(spacing.xl),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        heroInfo(Modifier.fillMaxWidth())
-                                        Spacer(Modifier.height(spacing.lg))
-                                        heroRing()
-                                    }
-                                } else {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(spacing.xl),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        heroInfo(Modifier.weight(1f))
-                                        heroRing()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 1. Week strip
-                item(key = "today-week-strip") {
-                    WeekStrip(
-                        selected = selected,
-                        today = today,
-                        dotFor = { date -> state.dayRatios[Dates.iso(date)] ?: 0f },
-                        hasItemsFor = { date -> Dates.iso(date) in state.scheduledDates },
-                        onSelect = onSelectDate,
-                        calendarType = state.settings.calendarType,
-                        modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
+            if (searchOpen) {
+                item(key = "today-search") {
+                    TodaySearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
                     )
-                    Spacer(Modifier.height(4.dp))
-                }
-
-                // 2. Streak Milestone Celebration Banner
-                if (activeMilestone != null && dismissedMilestone != activeMilestone) {
-                    item(key = "streak-milestone-$activeMilestone") {
-                        StreakMilestoneBanner(
-                            streak = activeMilestone,
-                            appLocale = appLocale,
-                            accentColor = brand.streak,
-                            onDismiss = { dismissedMilestone = activeMilestone },
-                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.xs),
-                        )
-                    }
-                }
-
-                // 3. One-tap copy of the previous day's items
-                if (state.copyFromPreviousDay.isNotEmpty()) {
-                    item(key = "copy-previous-day") {
-                        AppButton(
-                            text = Dates.formatDigits(
-                                stringResource(
-                                    R.string.copy_yesterday_to_today_count,
-                                    state.copyFromPreviousDay.size,
-                                ),
-                                appLocale,
-                            ),
-                            onClick = onCopyPreviousDay,
-                            variant = AppButtonVariant.Tonal,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = spacing.lg, vertical = spacing.xs),
-                            shape = RoundedCornerShape(16.dp),
-                        )
-                    }
-                }
-
-                // 4. First-day templates suggestion
-                val hasAnyRoutine = state.allRoutines.isNotEmpty() ||
-                    state.groups.isNotEmpty() ||
-                    state.routineCount > 0
-                val showFirstDayCard = !state.settings.templatesCardDismissed &&
-                    !hasAnyRoutine &&
-                    (state.settings.firstLaunchDate.isBlank() || state.settings.firstLaunchDate == Dates.iso(today))
-                if (showFirstDayCard) {
-                    item(key = "first-day-templates") {
-                        FirstDayTemplatesCard(
-                            onClick = onOpenTemplates,
-                            onDismiss = onDismissTemplatesCard,
-                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.xs),
-                        )
-                    }
-                }
-
-                // 5. Search bar when list is long
-                if (showSearch) {
-                    item(key = "today-search") {
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = { Text(stringResource(R.string.today_search_hint)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    IconButton(onClick = { query = "" }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Close,
-                                            contentDescription = stringResource(R.string.cd_clear_search),
-                                            modifier = Modifier.size(18.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(20.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = spacing.lg, vertical = spacing.xs),
-                        )
-                    }
-                }
-
-                // 6. Routine timeline groups or Sunrise animated empty state
-                if (state.groups.isEmpty()) {
-                    item(key = "today-empty") {
-                        TodayEmptyState(
-                            onAddRoutine = onAddRoutine,
-                            modifier = Modifier.padding(vertical = spacing.md),
-                        )
-                    }
-                } else {
-                    items(visibleGroups, key = { it.name }) { section ->
-                        Box(modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm)) {
-                            RoutineGroupSectionBlock(
-                                section = section,
-                                appLocale = appLocale,
-                                dayKey = selectedIso,
-                                dayDirection = dayDirection,
-                                upNextRoutineId = upNextRoutineId,
-                                onToggleRoutine = onToggleRoutine,
-                                onEditRoutine = onEditRoutine,
-                                onDeleteRoutine = onDeleteRoutine,
-                                onMoveRoutine = onMoveRoutine,
-                                onCopyRoutine = { copyTarget = it },
-                                onStartFocusForRoutine = onStartFocusForRoutine,
-                            )
-                        }
-                    }
                 }
             }
 
-            // Collapsed Compact Hero Bar pinned cleanly on scroll
-            val compactAlphaState = animateFloatAsState(
-                targetValue = if (showCompactHero) 1f else 0f,
-                animationSpec = if (level.isOff) TagMotion.instantTween(0) else TagMotion.quickTween(),
-                label = "compact-hero-alpha",
-            )
-            val showCompactOverlay by remember {
-                derivedStateOf { compactAlphaState.value > 0.02f }
+            if (activeMilestone != 0 && dismissedMilestone != activeMilestone) {
+                item(key = "today-milestone-$activeMilestone") {
+                    MilestoneBanner(
+                        streak = activeMilestone,
+                        onDismiss = { dismissedMilestone = activeMilestone },
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                    )
+                }
             }
-            if (showCompactOverlay) {
-                GlassCard(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .padding(horizontal = spacing.lg, vertical = spacing.xs)
-                        .graphicsLayer {
-                            val a = compactAlphaState.value
-                            alpha = a
-                            translationY = (1f - a) * -24f
+
+            if (lastDone != null && dueNowItems.isNotEmpty()) {
+                item(key = "today-last-done") {
+                    LastDoneLine(
+                        item = lastDone,
+                        appLocale = appLocale,
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 4.dp),
+                    )
+                }
+            }
+
+            if (dueNowItems.isNotEmpty()) {
+                item(key = "today-due-now") {
+                    DueNowCard(
+                        items = dueNowItems,
+                        appLocale = appLocale,
+                        onToggle = { item -> onToggleRoutine(item.routine.id, !item.done) },
+                        onRowAction = RowActions(
+                            onEdit = onEditRoutine,
+                            onDelete = onDeleteRoutine,
+                            onMove = onMoveRoutine,
+                            onCopy = { copyTarget = it },
+                            onFocus = onStartFocusForRoutine,
+                        ),
+                        onSkip = {
+                            haptics(HapticKind.TICK)
+                            dueNowSkipped = true
                         },
-                    shape = RoundedCornerShape(22.dp),
-                    containerColor = brand.heroStart.copy(alpha = 0.94f),
-                    rimColors = listOf(
-                        Color.White.copy(alpha = 0.28f),
-                        Color.White.copy(alpha = 0.08f),
-                    ),
-                    elevation = 10.dp,
-                ) {
+                        onCompleteAll = {
+                            haptics(HapticKind.CONFIRM)
+                            dueNowItems.forEach { item ->
+                                if (!item.done) onToggleRoutine(item.routine.id, true)
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (isToday && overdueTasks.isNotEmpty() && !searchOpen) {
+                item(key = "today-overdue") {
+                    OverdueCard(
+                        tasks = overdueTasks,
+                        onReview = onOpenTasks,
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (state.copyFromPreviousDay.isNotEmpty() && trimmedQuery.isBlank() && state.groups.isNotEmpty()) {
+                item(key = "today-copy-yesterday") {
+                    CopyYesterdayRow(
+                        count = state.copyFromPreviousDay.size,
+                        onCopy = onCopyPreviousDay,
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (laterItems.isNotEmpty()) {
+                item(key = "today-later-header") {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(start = TagMetrics.gutter, end = TagMetrics.gutter, top = 14.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(
-                            modifier = Modifier.size(40.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            AnimatedRing(
-                                progress = state.progress,
-                                modifier = Modifier.size(40.dp),
-                                strokeWidth = 4.5.dp,
-                                trackColor = Color.White.copy(alpha = 0.20f),
-                                startColor = brand.ringStart,
-                                endColor = brand.ringEnd,
-                                contentDescription = heroProgressDesc,
-                            )
-                            Text(
-                                text = Dates.formatPercent((state.progress * 100).toInt(), appLocale),
-                                style = MaterialTheme.typography.labelSmall.tabularNumbers(),
-                                fontWeight = FontWeight.Bold,
-                                color = brand.onHero,
-                                maxLines = 1,
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = greetingText,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = brand.onHero,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = heroProgressDesc,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = brand.onHeroMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                        Text(
+                            text = stringResource(R.string.today_later_today),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { heading() },
+                        )
+                        if (isToday) {
+                            AppChip(
+                                text = stringResource(R.string.today_focus_start),
+                                onClick = onStartFocus,
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Timer,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                },
                             )
                         }
-                        if (streak > 0) {
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(percent = 50))
-                                    .background(Color(0xFF0A0F1E).copy(alpha = 0.55f))
-                                    .border(1.dp, brand.streak.copy(alpha = 0.55f), RoundedCornerShape(percent = 50))
-                                    .padding(horizontal = 9.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                StreakFlame(
-                                    modifier = Modifier.size(14.dp),
-                                    outerColor = brand.streak,
-                                    innerColor = Color(0xFFFEF08A),
-                                )
-                                Text(
-                                    text = Dates.formatDigits(streak.toString(), appLocale),
-                                    style = MaterialTheme.typography.labelSmall.tabularNumbers(),
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFFDE68A),
-                                    maxLines = 1,
-                                )
-                            }
-                        }
+                    }
+                }
+                item(key = "today-later-card") {
+                    RoutineListCard(
+                        items = laterItems,
+                        appLocale = appLocale,
+                        showTime = true,
+                        showCheck = false,
+                        onToggle = { item -> onToggleRoutine(item.routine.id, !item.done) },
+                        onRowAction = RowActions(
+                            onEdit = onEditRoutine,
+                            onDelete = onDeleteRoutine,
+                            onMove = onMoveRoutine,
+                            onCopy = { copyTarget = it },
+                            onFocus = onStartFocusForRoutine,
+                        ),
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 6.dp),
+                    )
+                }
+            }
+
+            if (doneItems.isNotEmpty()) {
+                item(key = "today-completed-header") {
+                    CompletedHeader(
+                        count = doneItems.size,
+                        expanded = completedExpanded,
+                        onToggle = { completedExpanded = !completedExpanded },
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 8.dp),
+                    )
+                }
+                if (completedExpanded) {
+                    item(key = "today-completed-card") {
+                        RoutineListCard(
+                            items = doneItems,
+                            appLocale = appLocale,
+                            showTime = false,
+                            showCheck = true,
+                            onToggle = { item -> onToggleRoutine(item.routine.id, !item.done) },
+                            onRowAction = RowActions(
+                                onEdit = onEditRoutine,
+                                onDelete = onDeleteRoutine,
+                                onMove = onMoveRoutine,
+                                onCopy = { copyTarget = it },
+                                onFocus = onStartFocusForRoutine,
+                            ),
+                            modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 2.dp),
+                        )
                     }
                 }
             }
 
-            // FAB with spring entrance, press rotation, and scroll collapse
-            val fabInteraction = remember { MutableInteractionSource() }
-            val isFabPressed by fabInteraction.collectIsPressedAsState()
-            val plusRotationState = animateFloatAsState(
-                targetValue = if (isFabPressed && level.allowsMotion) 45f else 0f,
-                animationSpec = if (level.isOff) TagMotion.instantTween(0) else TagMotion.snappySpring(),
-                label = "fab-plus-rot",
-            )
-            ExtendedFloatingActionButton(
-                onClick = {
-                    haptics(HapticKind.TICK)
-                    onAddRoutine()
-                },
-                expanded = !fabCollapsed,
-                interactionSource = fabInteraction,
-                icon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = if (fabCollapsed) stringResource(R.string.today_add_routine) else null,
-                        modifier = Modifier.graphicsLayer {
-                            rotationZ = plusRotationState.value
-                        },
+            if (allItems.isEmpty() && trimmedQuery.isBlank()) {
+                item(key = "today-empty") {
+                    EmptyTodayCard(
+                        showTemplates = showTemplatesCard,
+                        onAddRoutine = onAddRoutine,
+                        onOpenTemplates = onOpenTemplates,
+                        copyYesterdayCount = state.copyFromPreviousDay.size,
+                        onCopyYesterday = onCopyPreviousDay,
+                        modifier = Modifier.padding(horizontal = TagMetrics.gutter, vertical = 18.dp),
                     )
-                },
-                text = {
+                }
+            } else if (visibleItems.isEmpty() && trimmedQuery.isNotBlank()) {
+                item(key = "today-no-matches") {
                     Text(
-                        text = stringResource(R.string.today_add_routine),
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        text = stringResource(R.string.today_no_matches, trimmedQuery),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = TagMetrics.gutter, vertical = 28.dp),
                     )
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(spacing.lg)
-                    .graphicsLayer {
-                        val s = fabEntrance.value
-                        scaleX = s
-                        scaleY = s
-                    }
-                    .pressScale(pressedScale = 0.94f, interactionSource = fabInteraction),
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(20.dp),
-            )
+                }
+            }
 
-            // Combined SparkleBurst + ConfettiBurst strictly within 60 FULL / 24 REDUCED / 0 OFF
-            val confettiCount = if (level == AnimationLevel.REDUCED) 16 else 44
-            val sparkleCount = if (level == AnimationLevel.REDUCED) 8 else 16
-            SparkleBurst(
-                trigger = celebrateActive,
-                seed = celebrateSeed + 1L,
-                requestedCount = sparkleCount,
-            )
-            ConfettiBurst(
-                trigger = celebrateActive,
-                seed = celebrateSeed,
-                requestedCount = confettiCount,
-            )
         }
+
+        val confettiCount = if (level == AnimationLevel.REDUCED) 16 else 44
+        val sparkleCount = if (level == AnimationLevel.REDUCED) 8 else 16
+        SparkleBurst(trigger = celebrate, seed = celebrateSeed + 1L, requestedCount = sparkleCount)
+        ConfettiBurst(trigger = celebrate, seed = celebrateSeed, requestedCount = confettiCount)
     }
 
-    // Copy-to-another-day sheet, opened from an item's overflow menu.
     val target = copyTarget
     if (target != null) {
         CopyToDayDialog(
             routineTitle = target.title,
-            today = state.today,
+            today = today,
             localizedContext = LocalContext.current,
-            calendarType = state.settings.calendarType,
+            calendarType = calendarType,
             onDismiss = { copyTarget = null },
             onConfirm = { days -> onCopyRoutineToDays(target.id, days) },
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Items that count toward "today's plan", before search narrows the visible list. */
+private fun filteredPlannedItems(all: List<TodayRoutine>, query: String): List<TodayRoutine> =
+    if (query.isBlank()) all else all.filter { it.routine.title.contains(query, ignoreCase = true) }
+
+/** Bundles the row overflow actions so the card composables stay readable. */
+internal data class RowActions(
+    val onEdit: (RoutineEntity) -> Unit,
+    val onDelete: (RoutineEntity) -> Unit,
+    val onMove: (String, Boolean) -> Unit,
+    val onCopy: (RoutineEntity) -> Unit,
+    val onFocus: (RoutineEntity) -> Unit,
+)
+
+// ----------------------------------------------------------------------------- header
+
 @Composable
-private fun StaggeredWordGreeting(
-    text: String,
-    color: Color,
-    stackHero: Boolean,
+private fun TodayHeader(
+    overline: String,
+    title: String,
+    searchOpen: Boolean,
+    onToggleSearch: () -> Unit,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val level = LocalAnimationLevel.current
-    val revealRegistry = LocalMotionRevealRegistry.current
-    val words = remember(text) { text.split(' ').filter { it.isNotEmpty() } }
-
-    if (level.isOff || stackHero || words.size <= 1) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = color,
-            maxLines = if (stackHero) 4 else 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-        )
-        return
-    }
-
-    val animateWords = remember(text) {
-        revealRegistry?.shouldAnimateValue("today-greeting", text) ?: true
-    }
-
-    FlowRow(
-        modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = text
-            heading()
-        },
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = TagMetrics.gutter, end = TagMetrics.gutter - 6.dp, top = 12.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        words.forEachIndexed { index, word ->
-            val wordAlpha = remember(text, index) { Animatable(if (animateWords) 0f else 1f) }
-            LaunchedEffect(text, level) {
-                if (animateWords) {
-                    wordAlpha.snapTo(0f)
-                    delay(TagMotion.staggerDelayMillis(index, stepMs = 50, maxDelayMs = 300).toLong())
-                    wordAlpha.animateTo(
-                        targetValue = 1f,
-                        animationSpec = TagMotion.standardTween(),
-                    )
-                } else {
-                    wordAlpha.snapTo(1f)
-                }
-            }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = word,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = color,
-                modifier = Modifier
-                    .graphicsLayer { alpha = wordAlpha.value }
-                    .clearAndSetSemantics {},
+                text = overline,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        HeaderIconButton(
+            icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
+            contentDescription = stringResource(
+                if (searchOpen) R.string.cd_clear_search else R.string.today_search_hint,
+            ),
+            onClick = onToggleSearch,
+            active = searchOpen,
+        )
+        Spacer(Modifier.width(4.dp))
+        HeaderIconButton(
+            icon = Icons.Rounded.Add,
+            contentDescription = stringResource(R.string.today_add_routine),
+            onClick = onAdd,
+            accent = true,
+        )
+    }
+}
+
+@Composable
+private fun HeaderIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    accent: Boolean = false,
+    active: Boolean = false,
+) {
+    val background = when {
+        accent -> MaterialTheme.colorScheme.primary
+        active -> MaterialTheme.colorScheme.surface
+        else -> Color.Transparent
+    }
+    val tint = when {
+        accent -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Box(
+        modifier = Modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(background)
+            .pressScale(pressedScale = 0.92f)
+            .clickable(onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(21.dp),
+        )
+    }
+}
+
+@Composable
+private fun WeekSummaryRow(
+    summary: String,
+    streak: Int,
+    modifier: Modifier = Modifier,
+) {
+    val brand = tagBrand()
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = summary,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            modifier = Modifier.weight(1f),
+        )
+        if (streak > 0) {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(brand.warningSoft)
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                StreakFlame(
+                    modifier = Modifier.size(13.dp),
+                    outerColor = brand.streak,
+                    innerColor = Color(0xFFFDE68A),
+                )
+                Text(
+                    text = LocalConfiguration.current.locales[0].let { locale ->
+                        Dates.formatDigits(streak.toString(), locale ?: Locale.getDefault())
+                    },
+                    style = MaterialTheme.typography.labelSmall.tabularNumbers(),
+                    fontWeight = FontWeight.Bold,
+                    color = brand.warning,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StreakMilestoneBanner(
-    streak: Int,
-    appLocale: Locale,
-    accentColor: Color,
-    onDismiss: () -> Unit,
+private fun TodaySearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    GlassCard(
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = {
+            Text(
+                text = stringResource(R.string.today_search_hint),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                modifier = Modifier.size(19.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(TagMetrics.controlRadius),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = Color.Transparent,
+        ),
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+// ----------------------------------------------------------------------------- cards
+
+@Composable
+private fun LastDoneLine(
+    item: TodayRoutine,
+    appLocale: Locale,
+    modifier: Modifier = Modifier,
+) {
+    val brand = tagBrand()
+    val timeLabel = item.routine.timeMinutes?.let { Dates.formatDigits(Dates.timeLabel(it, appLocale), appLocale) }
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        shape = RoundedCornerShape(18.dp),
-        containerColor = accentColor.copy(alpha = 0.16f),
-        rimColors = listOf(
-            accentColor.copy(alpha = 0.55f),
-            accentColor.copy(alpha = 0.16f),
-        ),
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .clip(CircleShape)
+                .background(brand.success.copy(alpha = 0.16f))
+                .clearAndSetSemantics {},
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = brand.success,
+                modifier = Modifier.size(12.dp),
+            )
+        }
+        Text(
+            text = if (timeLabel != null) {
+                stringResource(R.string.today_done_line, item.routine.title, timeLabel)
+            } else {
+                stringResource(R.string.today_done_line, item.routine.title, "")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = brand.success,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun DueNowCard(
+    items: List<TodayRoutine>,
+    appLocale: Locale,
+    onToggle: (TodayRoutine) -> Unit,
+    onRowAction: RowActions,
+    onSkip: () -> Unit,
+    onCompleteAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val brand = tagBrand()
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
+        elevation = 2.dp,
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(brand.warning),
+                )
+                Text(
+                    text = stringResource(R.string.today_due_now),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = brand.warning,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = stringResource(R.string.today_left_count, items.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            items.forEachIndexed { index, item ->
+                TodayItemRow(
+                    item = item,
+                    appLocale = appLocale,
+                    showTime = false,
+                    showCheck = true,
+                    showDivider = index != items.lastIndex,
+                    onToggle = { onToggle(item) },
+                    onRowAction = onRowAction,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AppButton(
+                    text = stringResource(R.string.today_skip),
+                    onClick = onSkip,
+                    variant = AppButtonVariant.Tonal,
+                    modifier = Modifier.weight(1f),
+                )
+                AppButton(
+                    text = stringResource(R.string.action_done),
+                    onClick = onCompleteAll,
+                    variant = AppButtonVariant.Primary,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OverdueCard(
+    tasks: List<TaskRow>,
+    onReview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val brand = tagBrand()
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
         elevation = 2.dp,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(14.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StreakFlame(
-                modifier = Modifier.size(22.dp),
-                outerColor = accentColor,
-                innerColor = Color(0xFFFEF08A),
-            )
-            Text(
-                text = Dates.formatDigits(
-                    stringResource(R.string.streak_milestone_banner, streak),
-                    appLocale,
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onDismiss) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(brand.warningSoft),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.action_close),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                    imageVector = Icons.Rounded.AccessTime,
+                    contentDescription = null,
+                    tint = brand.warning,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun HeroPill(
-    text: String,
-    contentColor: Color,
-    accentColor: Color,
-    modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = null,
-    onClick: (() -> Unit)? = null,
-) {
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .then(if (onClick != null) Modifier.pressScale(pressedScale = 0.95f) else Modifier)
-            .clip(RoundedCornerShape(percent = 50))
-            .background(Color(0xFF0A0F1E).copy(alpha = 0.68f))
-            .border(1.dp, accentColor.copy(alpha = 0.55f), RoundedCornerShape(percent = 50))
-            .then(
-                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-            )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            leading?.invoke()
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium,
-                color = contentColor,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RoutineGroupSectionBlock(
-    section: RoutineGroupSection,
-    appLocale: Locale,
-    dayKey: String,
-    dayDirection: Int,
-    upNextRoutineId: String?,
-    onToggleRoutine: (String, Boolean) -> Unit,
-    onEditRoutine: (RoutineEntity) -> Unit,
-    onDeleteRoutine: (RoutineEntity) -> Unit,
-    onMoveRoutine: (String, Boolean) -> Unit,
-    onCopyRoutine: (RoutineEntity) -> Unit,
-    onStartFocusForRoutine: (RoutineEntity) -> Unit = {},
-) {
-    val resources = LocalContext.current.resources
-    val completedCount = section.items.count { it.done }
-    val totalCount = section.items.size
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(
-            title = Groups.label(section.name, resources),
-            subtitle = Dates.formatDigits("$completedCount / $totalCount", appLocale),
-            trailing = {
-                if (totalCount > 0 && completedCount == totalCount) {
-                    Surface(
-                        shape = RoundedCornerShape(percent = 50),
-                        color = if (isDark) Color(0xFF10B981).copy(alpha = 0.22f) else Color(0xFFD1FAE5),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.group_complete_badge),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isDark) Color(0xFF6EE7B7) else Color(0xFF065F46),
-                        )
-                    }
-                }
-            },
-        )
-        Spacer(Modifier.height(MaterialTheme.spacing.sm))
-        Column(modifier = Modifier.fillMaxWidth()) {
-            section.items.forEachIndexed { index, item ->
-                key(item.routine.id) {
-                    SwipeToDelete(
-                        onDelete = { onDeleteRoutine(item.routine) },
-                        shape = RoundedCornerShape(16.dp),
-                        confirmImmediately = !item.routine.repeatDaily,
-                    ) {
-                        TimelineRoutineRow(
-                            item = item,
-                            appLocale = appLocale,
-                            index = index,
-                            dayKey = dayKey,
-                            dayDirection = dayDirection,
-                            isFirst = index == 0,
-                            isLast = index == section.items.lastIndex,
-                            prevDone = index > 0 && section.items[index - 1].done,
-                            nextDone = index < section.items.lastIndex && section.items[index + 1].done,
-                            isUpNext = item.routine.id == upNextRoutineId,
-                            canMoveUp = index > 0,
-                            canMoveDown = index < section.items.lastIndex,
-                            onToggleRoutine = onToggleRoutine,
-                            onEditRoutine = onEditRoutine,
-                            onDeleteRoutine = onDeleteRoutine,
-                            onMoveRoutine = onMoveRoutine,
-                            onCopyRoutine = onCopyRoutine,
-                            onStartFocusForRoutine = onStartFocusForRoutine,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TimelineRoutineRow(
-    item: TodayRoutine,
-    appLocale: Locale,
-    index: Int,
-    dayKey: String,
-    dayDirection: Int,
-    isFirst: Boolean,
-    isLast: Boolean,
-    prevDone: Boolean,
-    nextDone: Boolean,
-    isUpNext: Boolean,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onToggleRoutine: (String, Boolean) -> Unit,
-    onEditRoutine: (RoutineEntity) -> Unit,
-    onDeleteRoutine: (RoutineEntity) -> Unit,
-    onMoveRoutine: (String, Boolean) -> Unit,
-    onCopyRoutine: (RoutineEntity) -> Unit,
-    onStartFocusForRoutine: (RoutineEntity) -> Unit = {},
-) {
-    val routine = item.routine
-    val done = item.done
-    val emoji = remember(routine.icon) { RoutineEmojis.resolve(routine.icon) }
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val accentColor = Color(RoutineColors.hexFor(routine.colorId, isDark))
-    val timeLabel = routine.timeMinutes?.let { Dates.formatDigits(Dates.timeLabel(it, appLocale), appLocale) }
-    var menuOpen by remember { mutableStateOf(false) }
-    val haptics = rememberTagHaptics()
-    // Read the row aloud as one sentence and offer every swipe/edit action to TalkBack.
-    val doneLabel = stringResource(R.string.a11y_status_done)
-    val notDoneLabel = stringResource(R.string.a11y_status_not_done)
-    val noTimeLabel = stringResource(R.string.a11y_no_time)
-
-    TimelineRoutineItem(
-        title = routine.title,
-        emoji = emoji,
-        accentColor = accentColor,
-        done = done,
-        timeLabel = timeLabel,
-        isFirst = isFirst,
-        isLast = isLast,
-        index = index,
-        dayKey = dayKey,
-        dayDirection = dayDirection,
-        prevDone = prevDone,
-        nextDone = nextDone,
-        isUpNext = isUpNext,
-        doneLabel = doneLabel,
-        notDoneLabel = notDoneLabel,
-        noTimeLabel = noTimeLabel,
-        accessibilityLocale = appLocale,
-        customAccessibilityActions = buildList {
-            add(
-                CustomAccessibilityAction(stringResource(R.string.action_delete)) {
-                    onDeleteRoutine(routine)
-                    true
-                },
-            )
-            add(
-                CustomAccessibilityAction(stringResource(R.string.action_edit)) {
-                    onEditRoutine(routine)
-                    true
-                },
-            )
-            add(
-                CustomAccessibilityAction(stringResource(R.string.copy_to_other_day)) {
-                    onCopyRoutine(routine)
-                    true
-                },
-            )
-            if (canMoveUp) {
-                add(
-                    CustomAccessibilityAction(stringResource(R.string.action_move_up)) {
-                        onMoveRoutine(routine.id, true)
-                        true
-                    },
-                )
-            }
-            if (canMoveDown) {
-                add(
-                    CustomAccessibilityAction(stringResource(R.string.action_move_down)) {
-                        onMoveRoutine(routine.id, false)
-                        true
-                    },
-                )
-            }
-        },
-        onToggle = {
-            haptics(HapticKind.CONFIRM)
-            onToggleRoutine(routine.id, !done)
-        },
-        onClick = {
-            haptics(HapticKind.CONFIRM)
-            onToggleRoutine(routine.id, !done)
-        },
-        onLongClick = { menuOpen = true },
-        trailingContent = {
-            Box {
-                IconButton(
-                    onClick = { menuOpen = true },
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = stringResource(R.string.cd_more),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                // The menu is a popup window that swaps LocalContext for the Activity's
-                // system-locale context; capture the app-language context here and
-                // re-provide it inside so the items follow the chosen language.
-                val localizedContext = LocalContext.current
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    ProvideAppLocale(localizedContext) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.today_focus_start)) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.Timer,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onStartFocusForRoutine(routine)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_move_up)) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.ArrowUpward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            enabled = canMoveUp,
-                            onClick = {
-                                menuOpen = false
-                                onMoveRoutine(routine.id, true)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_move_down)) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.ArrowDownward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            enabled = canMoveDown,
-                            onClick = {
-                                menuOpen = false
-                                onMoveRoutine(routine.id, false)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.copy_to_other_day)) },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Rounded.ContentCopy,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onCopyRoutine(routine)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_edit)) },
-                            leadingIcon = {
-                                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onEditRoutine(routine)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.action_delete),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onDeleteRoutine(routine)
-                            },
-                        )
-                    }
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun FirstDayTemplatesCard(
-    onClick: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    AppCard(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
-        elevation = 0.dp,
-        onClick = onClick,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp),
-            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.templates_card_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    text = stringResource(R.string.today_overdue_title, tasks.size),
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                Spacer(Modifier.height(3.dp))
                 Text(
-                    text = stringResource(R.string.templates_card_subtitle),
+                    text = tasks.take(2).joinToString(" · ") { it.task.title },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            IconButton(
-                onClick = onDismiss,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.templates_card_dismiss),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.today_review),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onReview)
+                        .padding(vertical = 4.dp, horizontal = 2.dp)
+                        .semantics { role = Role.Button },
                 )
             }
         }
     }
+}
+
+@Composable
+private fun CopyYesterdayRow(
+    count: Int,
+    onCopy: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
+        elevation = 0.dp,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.ContentCopy,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = Dates.formatDigits(
+                    stringResource(R.string.copy_yesterday_to_today_count, count),
+                    LocalConfiguration.current.locales[0] ?: Locale.getDefault(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                modifier = Modifier.weight(1f),
+            )
+            AppButton(
+                text = stringResource(R.string.action_add),
+                onClick = onCopy,
+                variant = AppButtonVariant.Text,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RoutineListCard(
+    items: List<TodayRoutine>,
+    appLocale: Locale,
+    showTime: Boolean,
+    showCheck: Boolean,
+    onToggle: (TodayRoutine) -> Unit,
+    onRowAction: RowActions,
+    modifier: Modifier = Modifier,
+) {
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
+        elevation = 2.dp,
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+            items.forEachIndexed { index, item ->
+                TodayItemRow(
+                    item = item,
+                    appLocale = appLocale,
+                    showTime = showTime,
+                    showCheck = showCheck,
+                    showDivider = index != items.lastIndex,
+                    onToggle = { onToggle(item) },
+                    onRowAction = onRowAction,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompletedHeader(
+    count: Int,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onToggle)
+            .semantics { role = Role.Button }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.today_completed),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.semantics { heading() },
+        )
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        ) {
+            Text(
+                text = Dates.formatDigits(
+                    count.toString(),
+                    LocalConfiguration.current.locales[0] ?: Locale.getDefault(),
+                ),
+                style = MaterialTheme.typography.labelSmall.tabularNumbers(),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Icon(
+            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun EmptyTodayCard(
+    showTemplates: Boolean,
+    onAddRoutine: () -> Unit,
+    onOpenTemplates: () -> Unit,
+    copyYesterdayCount: Int,
+    onCopyYesterday: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
+        elevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(text = "✨", fontSize = 26.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = stringResource(R.string.today_empty_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.today_empty_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(18.dp))
+            AppButton(
+                text = stringResource(R.string.today_add_routine),
+                onClick = onAddRoutine,
+                modifier = Modifier.fillMaxWidth(),
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
+            )
+            if (showTemplates) {
+                Spacer(Modifier.height(10.dp))
+                AppButton(
+                    text = stringResource(R.string.templates_card_title),
+                    onClick = onOpenTemplates,
+                    variant = AppButtonVariant.Tonal,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (copyYesterdayCount > 0) {
+                Spacer(Modifier.height(10.dp))
+                AppButton(
+                    text = Dates.formatDigits(
+                        stringResource(R.string.copy_yesterday_to_today_count, copyYesterdayCount),
+                        LocalConfiguration.current.locales[0] ?: Locale.getDefault(),
+                    ),
+                    onClick = onCopyYesterday,
+                    variant = AppButtonVariant.Text,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MilestoneBanner(
+    streak: Int,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val brand = tagBrand()
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TagMetrics.cardRadius),
+        elevation = 0.dp,
+        containerColor = brand.successSoft,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            StreakFlame(
+                modifier = Modifier.size(24.dp),
+                outerColor = brand.streak,
+                innerColor = Color(0xFFFDE68A),
+            )
+            Text(
+                text = Dates.formatDigits(
+                    stringResource(R.string.today_streak_days, streak),
+                    LocalConfiguration.current.locales[0] ?: Locale.getDefault(),
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.action_close),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------- rows
+
+@Composable
+private fun TodayItemRow(
+    item: TodayRoutine,
+    appLocale: Locale,
+    showTime: Boolean,
+    showCheck: Boolean,
+    showDivider: Boolean,
+    onToggle: () -> Unit,
+    onRowAction: RowActions,
+) {
+    val routine = item.routine
+    val done = item.done
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val accent = Color(RoutineColors.hexFor(routine.colorId, isDark))
+    val emoji = remember(routine.icon) { RoutineEmojis.resolve(routine.icon) }
+    val timeLabel = routine.timeMinutes?.let { Dates.formatDigits(Dates.timeLabel(it, appLocale), appLocale) }
+    val groupLabel = groupLabelOf(routine.groupName)
+    val doneLabel = stringResource(R.string.a11y_status_done)
+    val notDoneLabel = stringResource(R.string.a11y_status_not_done)
+    // Semantics lambdas are not composable, so resolve the localized action labels first.
+    val editLabel = stringResource(R.string.action_edit)
+    val copyLabel = stringResource(R.string.copy_to_other_day)
+    val moveUpLabel = stringResource(R.string.action_move_up)
+    val moveDownLabel = stringResource(R.string.action_move_down)
+    val deleteLabel = stringResource(R.string.action_delete)
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SwipeToDelete(
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(14.dp),
+                onDelete = { onRowAction.onDelete(routine) },
+            ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { onToggle() }
+                    .semantics(mergeDescendants = true) {
+                        this.contentDescription = buildString {
+                            append(routine.title)
+                            append(", ")
+                            append(groupLabel)
+                            if (timeLabel != null) {
+                                append(", ")
+                                append(timeLabel)
+                            }
+                            append(", ")
+                            append(if (done) doneLabel else notDoneLabel)
+                        }
+                        role = Role.Button
+                        onClick(label = if (done) notDoneLabel else doneLabel) {
+                            onToggle()
+                            true
+                        }
+                        customActions = buildList {
+                            add(
+                                CustomAccessibilityAction(editLabel) {
+                                    onRowAction.onEdit(routine)
+                                    true
+                                },
+                            )
+                            add(
+                                CustomAccessibilityAction(copyLabel) {
+                                    onRowAction.onCopy(routine)
+                                    true
+                                },
+                            )
+                            add(
+                                CustomAccessibilityAction(moveUpLabel) {
+                                    onRowAction.onMove(routine.id, true)
+                                    true
+                                },
+                            )
+                            add(
+                                CustomAccessibilityAction(moveDownLabel) {
+                                    onRowAction.onMove(routine.id, false)
+                                    true
+                                },
+                            )
+                            add(
+                                CustomAccessibilityAction(deleteLabel) {
+                                    onRowAction.onDelete(routine)
+                                    true
+                                },
+                            )
+                        }
+                    }
+                    .padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(accent.copy(alpha = if (done) 0.10f else 0.14f))
+                        .clearAndSetSemantics {},
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = emoji,
+                        fontSize = 19.sp,
+                        modifier = if (done) Modifier.alpha(0.6f) else Modifier,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = routine.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (done) {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        textDecoration = if (done) TextDecoration.LineThrough else null,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (timeLabel != null) "$timeLabel · $groupLabel" else groupLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (done) 0.7f else 1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (showTime && !done && timeLabel != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = timeLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (showCheck) {
+                    Spacer(Modifier.width(10.dp))
+                    CheckCircle(done = done)
+                }
+            }
+            }
+            RowMenu(
+                routine = routine,
+                canMoveUp = true,
+                canMoveDown = true,
+                onRowAction = onRowAction,
+            )
+        }
+        if (showDivider) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 54.dp)
+                    .height(1.dp)
+                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CheckCircle(done: Boolean) {
+    val brand = tagBrand()
+    val level = LocalAnimationLevel.current
+    val spec = if (level.isOff) TagMotion.instantTween<Color>(0) else TagMotion.quickTween()
+    val fill by animateColorAsState(
+        targetValue = if (done) brand.success else Color.Transparent,
+        animationSpec = spec,
+        label = "check-fill",
+    )
+    val ring by animateColorAsState(
+        targetValue = if (done) brand.success else MaterialTheme.colorScheme.outlineVariant,
+        animationSpec = spec,
+        label = "check-ring",
+    )
+    Box(
+        modifier = Modifier
+            .size(26.dp)
+            .clip(CircleShape)
+            .background(fill)
+            .border(width = 2.dp, color = ring, shape = CircleShape)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowMenu(
+    routine: RoutineEntity,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onRowAction: RowActions,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { menuOpen = true },
+            modifier = Modifier.size(34.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.MoreVert,
+                contentDescription = stringResource(R.string.cd_more),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.size(17.dp),
+            )
+        }
+        // Popups swap LocalContext for the system locale, so capture the app-language
+        // context here and re-provide it so menu items follow the chosen language.
+        val localizedContext = LocalContext.current
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            ProvideAppLocale(localizedContext) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.today_focus_start)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Timer, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onFocus(routine)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.copy_to_other_day)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onCopy(routine)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_up)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    enabled = canMoveUp,
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onMove(routine.id, true)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_move_down)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.ArrowDownward, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    enabled = canMoveDown,
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onMove(routine.id, false)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_edit)) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onEdit(routine)
+                    },
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.action_delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Rounded.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onRowAction.onDelete(routine)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun groupLabelOf(name: String): String = when (name) {
+    Groups.MORNING -> stringResource(R.string.group_morning)
+    Groups.AFTERNOON -> stringResource(R.string.group_afternoon)
+    Groups.EVENING -> stringResource(R.string.group_evening)
+    Groups.ANYTIME -> stringResource(R.string.group_anytime)
+    else -> name
 }

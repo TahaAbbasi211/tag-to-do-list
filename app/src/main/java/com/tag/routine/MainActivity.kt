@@ -473,6 +473,7 @@ private fun TagRoot(
                                     },
                                     onMoveRoutine = viewModel::moveRoutine,
                                     onOpenTemplates = { showTemplatesSheet = true },
+                                    onOpenTasks = { tab = Tab.TASKS },
                                     onDismissTemplatesCard = viewModel::dismissTemplatesCard,
                                     onCopyPreviousDay = viewModel::copyYesterdayToSelected,
                                     onCopyRoutineToDays = viewModel::copyRoutineToDays,

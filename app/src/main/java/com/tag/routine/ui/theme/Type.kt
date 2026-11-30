@@ -67,9 +67,9 @@ val TagTypography = Typography(
     displayMedium = TextStyle(
         fontFamily = InterDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.6).sp,
+        fontSize = 34.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.9).sp,
         fontFeatureSettings = TABULAR_NUMBERS_FEATURE,
         lineHeightStyle = lineHeightStyle,
     ),
@@ -83,10 +83,10 @@ val TagTypography = Typography(
     ),
     headlineLarge = TextStyle(
         fontFamily = InterDisplay,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.3).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.5).sp,
         lineHeightStyle = lineHeightStyle,
     ),
     headlineMedium = TextStyle(
@@ -108,24 +108,24 @@ val TagTypography = Typography(
     titleLarge = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 17.5.sp,
+        fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.2).sp,
         lineHeightStyle = lineHeightStyle,
     ),
     titleMedium = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 21.sp,
-        letterSpacing = 0.sp,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.1).sp,
         lineHeightStyle = lineHeightStyle,
     ),
     titleSmall = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.Medium,
-        fontSize = 13.5.sp,
-        lineHeight = 18.sp,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
         letterSpacing = 0.1.sp,
         lineHeightStyle = lineHeightStyle,
     ),
@@ -140,9 +140,9 @@ val TagTypography = Typography(
     bodyMedium = TextStyle(
         fontFamily = Inter,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
+        fontSize = 14.sp,
         lineHeight = 20.sp,
-        letterSpacing = 0.15.sp,
+        letterSpacing = 0.1.sp,
         lineHeightStyle = lineHeightStyle,
     ),
     bodySmall = TextStyle(
@@ -183,9 +183,40 @@ val TagTypography = Typography(
  * Modern shapes with larger, smoother rounded corners for an elevated and soft tactile aesthetic.
  */
 val TagShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(16.dp),
     medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
+
+// ------------------------------------------------------------------ v2.4 component metrics
+//
+// One place for the measurements taken from the redesign sheet, so cards,
+// rows and buttons across every screen share the same rhythm.
+
+object TagMetrics {
+    /** Outer page gutter. */
+    val gutter = 20.dp
+
+    /** Padding inside a card. */
+    val cardPadding = 16.dp
+
+    /** Vertical gap between stacked cards/sections. */
+    val cardGap = 14.dp
+
+    /** Corner radius for a card. */
+    val cardRadius = 24.dp
+
+    /** Corner radius for inner rows, buttons and pills. */
+    val controlRadius = 16.dp
+
+    /** Height of a primary/secondary action button. */
+    val buttonHeight = 52.dp
+
+    /** Height of a single list row. */
+    val rowHeight = 58.dp
+
+    /** Diameter of the day-adherence ring. */
+    val dayRing = 36.dp
+}

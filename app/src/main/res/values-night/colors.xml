@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night counterparts of the window colours so the app shell never flashes light-on-dark. -->
+<resources>
+    <color name="window_bg">#0D0E12</color>
+    <color name="splash_bg">#0D0E12</color>
+</resources>

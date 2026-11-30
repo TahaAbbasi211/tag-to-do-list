@@ -511,4 +511,17 @@
     <string name="routine_editor_preview_placeholder">عنوان برنامه شما</string>
     <string name="backup_working_export">در حال خروجی گرفتن از بکاپ…</string>
     <string name="backup_working_import">در حال بازیابی بکاپ…</string>
+
+    <!-- Today (v2.4 redesign) -->
+    <string name="today_due_now">الان وقتشه</string>
+    <string name="today_later_today">ادامهٔ امروز</string>
+    <string name="today_completed">انجام‌شده</string>
+    <string name="today_week_summary">%1$s این هفته • %2$d از %3$d انجام شد</string>
+    <string name="today_week_empty">این هفته هنوز کاری انجام نشده</string>
+    <string name="today_done_line">%1$s • %2$s انجام شد</string>
+    <string name="today_skip">رد کن</string>
+    <string name="today_overdue_title">%1$d عقب‌افتاده</string>
+    <string name="today_review">بررسی</string>
+    <string name="today_left_count">%1$d کار مانده امروز</string>
+    <string name="today_no_matches">روتینی با “%1$s” پیدا نشد</string>
 </resources>

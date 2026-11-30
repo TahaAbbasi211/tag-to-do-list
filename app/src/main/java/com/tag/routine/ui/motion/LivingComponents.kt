@@ -15,6 +15,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -76,12 +77,11 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Multi-blob radial gradient backdrop that drifts smoothly when [AnimationLevel.FULL] and
- * [LocalAmbientAnimationsActive] are true, stays calm/static in [AnimationLevel.REDUCED],
- * and renders a lightweight static wash in [AnimationLevel.OFF].
+ * Flat, airy screen canvas for the v2.4 design language.
  *
- * All gradient brushes are cached in [drawWithCache] so zero shader allocations occur per frame.
- * Completely hidden from TalkBack via [clearAndSetSemantics].
+ * The v2.3 drifting gradient blobs were removed in favour of one calm background wash plus a
+ * whisper of brand tint behind the header, so white cards read as the only elevated surface.
+ * The tint brush is cached in [drawWithCache]; the decoration is hidden from TalkBack.
  */
 @Composable
 fun AuroraBackground(
@@ -91,105 +91,31 @@ fun AuroraBackground(
     parallaxOffsetPx: () -> Float = { 0f },
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val level = LocalAnimationLevel.current
-    val ambientActive = LocalAmbientAnimationsActive.current
-
-    val phaseAState: androidx.compose.runtime.State<Float>?
-    val phaseBState: androidx.compose.runtime.State<Float>?
-    if (level.allowsAmbient && ambientActive) {
-        val transition = rememberInfiniteTransition(label = "aurora")
-        phaseAState = transition.animateFloat(
-            initialValue = 0f,
-            targetValue = (2.0 * PI).toFloat(),
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = TagMotion.DURATION_AMBIENT, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "aurora-a",
-        )
-        phaseBState = transition.animateFloat(
-            initialValue = 0f,
-            targetValue = (2.0 * PI).toFloat(),
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = TagMotion.DURATION_AMBIENT_SLOW, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "aurora-b",
-        )
+    // v2.4 airy canvas: the drifting blobs are gone. The backdrop is a flat, calm surface
+    // with a whisper of brand tint at the top so white cards keep their edge-to-edge contrast.
+    // A transparent base leaves the parent surface untouched, so the same composable can wrap a
+    // whole screen or sit inside a white card without painting a second background on top.
+    val canvasModifier = if (baseColor != Color.Transparent) {
+        Modifier.background(baseColor)
     } else {
-        phaseAState = null
-        phaseBState = null
+        Modifier
     }
-
-    val safeColors = if (colors.size >= 3) colors else {
-        val fallback = listOf(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.secondary,
-            MaterialTheme.colorScheme.tertiary,
-        )
-        colors + fallback.drop(colors.size)
-    }
-
-    Box(modifier = modifier.clipToBounds()) {
+    val tint = colors.firstOrNull() ?: MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier
+            .then(canvasModifier)
+            .clipToBounds(),
+    ) {
         Spacer(
             modifier = Modifier
                 .matchParentSize()
                 .clearAndSetSemantics {}
                 .drawWithCache {
-                    val minDim = size.minDimension.coerceAtLeast(1f)
-                    val radius1 = minDim * 0.72f
-                    val radius2 = minDim * 0.65f
-                    val radius3 = minDim * 0.58f
-
-                    val brush1 = Brush.radialGradient(
-                        colors = listOf(safeColors[0].copy(alpha = 0.42f), Color.Transparent),
-                        center = Offset.Zero,
-                        radius = radius1,
+                    val brush = Brush.verticalGradient(
+                        0f to tint.copy(alpha = 0.06f),
+                        0.30f to Color.Transparent,
                     )
-                    val brush2 = Brush.radialGradient(
-                        colors = listOf(safeColors[1].copy(alpha = 0.36f), Color.Transparent),
-                        center = Offset.Zero,
-                        radius = radius2,
-                    )
-                    val brush3 = Brush.radialGradient(
-                        colors = listOf(safeColors[2].copy(alpha = 0.28f), Color.Transparent),
-                        center = Offset.Zero,
-                        radius = radius3,
-                    )
-
-                    onDrawBehind {
-                        if (baseColor != Color.Transparent) {
-                            drawRect(color = baseColor)
-                        }
-                        if (level.isOff) {
-                            translate(left = size.width * 0.22f, top = size.height * 0.24f) {
-                                drawCircle(brush = brush1, radius = radius1, center = Offset.Zero)
-                            }
-                            return@onDrawBehind
-                        }
-
-                        val phaseA = phaseAState?.value ?: 0f
-                        val phaseB = phaseBState?.value ?: 0f
-                        val parallax = parallaxOffsetPx()
-                        val driftX1 = cos(phaseA) * size.width * 0.08f
-                        val driftY1 = sin(phaseA) * size.height * 0.07f + parallax * 0.5f
-
-                        val driftX2 = sin(phaseB) * size.width * 0.09f
-                        val driftY2 = cos(phaseB) * size.height * 0.06f + parallax * 0.8f
-
-                        val driftX3 = cos(phaseA + 1.4f) * size.width * 0.06f
-                        val driftY3 = sin(phaseB + 0.9f) * size.height * 0.08f + parallax
-
-                        translate(left = size.width * 0.18f + driftX1, top = size.height * 0.22f + driftY1) {
-                            drawCircle(brush = brush1, radius = radius1, center = Offset.Zero)
-                        }
-                        translate(left = size.width * 0.82f + driftX2, top = size.height * 0.30f + driftY2) {
-                            drawCircle(brush = brush2, radius = radius2, center = Offset.Zero)
-                        }
-                        translate(left = size.width * 0.54f + driftX3, top = size.height * 0.84f + driftY3) {
-                            drawCircle(brush = brush3, radius = radius3, center = Offset.Zero)
-                        }
-                    }
+                    onDrawBehind { drawRect(brush) }
                 },
         )
         content()
@@ -197,32 +123,36 @@ fun AuroraBackground(
 }
 
 /**
- * Translucent glass-like surface with a 1dp gradient rim border and soft depth shadow,
- * designed to float cleanly over [AuroraBackground] or brand gradients.
+ * Soft white surface used by onboarding and other full-bleed pages.
+ *
+ * v2.4 gives every card the same treatment as [com.tag.routine.ui.components.AppCard]: a plain
+ * white fill, rounded corners and a low shadow. The old translucent rim gradient stays available
+ * through [rimColors] for callers that still pass one, but the default is a flat white card.
  */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+    shape: Shape = RoundedCornerShape(24.dp),
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    rimColors: List<Color> = listOf(
-        Color.White.copy(alpha = 0.28f),
-        Color.White.copy(alpha = 0.08f),
-    ),
-    elevation: Dp = 6.dp,
+    rimColors: List<Color> = emptyList(),
+    elevation: Dp = 3.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = remember(rimColors) {
-        BorderStroke(1.dp, Brush.linearGradient(colors = rimColors))
+        if (rimColors.isEmpty()) {
+            null
+        } else {
+            BorderStroke(1.dp, Brush.linearGradient(colors = rimColors))
+        }
     }
     val shadowMod = if (elevation > 0.dp) {
         Modifier.shadow(
             elevation = elevation,
             shape = shape,
-            ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-            spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+            ambientColor = Color.Black.copy(alpha = 0.06f),
+            spotColor = Color.Black.copy(alpha = 0.09f),
         )
     } else {
         Modifier

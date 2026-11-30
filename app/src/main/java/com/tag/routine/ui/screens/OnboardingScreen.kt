@@ -116,15 +116,9 @@ fun OnboardingScreen(
 
     AuroraBackground(
         colors = brand.auroraColors,
-        baseColor = Color.Transparent,
+        baseColor = MaterialTheme.colorScheme.background,
         parallaxOffsetPx = { -scrollState.value * 0.25f },
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(brand.heroStart, brand.heroMid, brand.heroEnd),
-                ),
-            ),
+        modifier = Modifier.fillMaxSize(),
     ) {
         LargeScreenFrame {
             Column(
@@ -134,13 +128,12 @@ fun OnboardingScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .imePadding()
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 OnboardingLanguagePicker(
                     currentLanguage = currentLanguage,
-                    onHeroColor = brand.onHero,
                     onSelect = { tag ->
                         haptics(HapticKind.TICK)
                         onSelectLanguage(tag)
@@ -153,7 +146,7 @@ fun OnboardingScreen(
                 Spacer(Modifier.height(20.dp))
 
                 OnboardingCanvasIllustration(
-                    onHeroColor = brand.onHero,
+                    onHeroColor = MaterialTheme.colorScheme.primary,
                     accentStart = brand.ringStart,
                     accentEnd = brand.ringEnd,
                     streakColor = brand.streak,
@@ -166,7 +159,7 @@ fun OnboardingScreen(
                     text = stringResource(R.string.onboarding_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = brand.onHero,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .staggeredEnter(index = 0, key = "onboarding")
@@ -176,7 +169,7 @@ fun OnboardingScreen(
                 Text(
                     text = stringResource(R.string.onboarding_body),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = brand.onHeroMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .widthIn(max = 480.dp)
@@ -190,14 +183,11 @@ fun OnboardingScreen(
                         .widthIn(max = 520.dp)
                         .fillMaxWidth()
                         .staggeredEnter(index = 2, key = "onboarding"),
-                    shape = RoundedCornerShape(26.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.90f),
+                    shape = RoundedCornerShape(24.dp),
+                    containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    rimColors = listOf(
-                        Color.White.copy(alpha = 0.35f),
-                        Color.White.copy(alpha = 0.12f),
-                    ),
-                    elevation = 8.dp,
+                    rimColors = emptyList(),
+                    elevation = 4.dp,
                 ) {
                     Column(
                         modifier = Modifier
@@ -212,8 +202,8 @@ fun OnboardingScreen(
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(
@@ -383,7 +373,6 @@ private fun OnboardingCanvasIllustration(
 @Composable
 private fun OnboardingLanguagePicker(
     currentLanguage: String,
-    onHeroColor: Color,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -412,14 +401,16 @@ private fun OnboardingLanguagePicker(
                     .clickable { onSelect(entry.tag) },
                 shape = shape,
                 color = if (isSelected) {
-                    onHeroColor
+                    MaterialTheme.colorScheme.primary
                 } else {
-                    Color(0xFF0A0F1E).copy(alpha = 0.42f)
+                    MaterialTheme.colorScheme.surface
                 },
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isSelected) onHeroColor else onHeroColor.copy(alpha = 0.28f),
-                ),
+                border = if (isSelected) {
+                    null
+                } else {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                },
+                shadowElevation = if (isSelected) 0.dp else 1.dp,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -430,7 +421,7 @@ private fun OnboardingLanguagePicker(
                         Icon(
                             imageVector = Icons.Rounded.Language,
                             contentDescription = null,
-                            tint = Color(0xFF0F172A),
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(15.dp),
                         )
                     }
@@ -438,7 +429,11 @@ private fun OnboardingLanguagePicker(
                         text = entry.nativeName,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) Color(0xFF0F172A) else onHeroColor,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
                     )
                 }

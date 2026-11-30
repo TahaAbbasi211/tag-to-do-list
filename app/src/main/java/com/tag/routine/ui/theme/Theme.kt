@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -91,7 +92,7 @@ internal object PaletteDef {
         onHeroMuted = Color(0xFF7A2C4F),
     )
     val TEAL = Def(
-        primary = MintDeep,
+        primary = Mint,
         primaryDeep = MintDeep,
         secondary = Sky,
         secondaryDeep = SkyDeep,
@@ -112,20 +113,27 @@ internal object PaletteDef {
 
 // ------------------------------------------------------------------ color schemes with depth surfaces
 
-private fun darkScheme(def: PaletteDef.Def): ColorScheme =
-    darkColorScheme(
-        primary = def.primary,
-        onPrimary = Color(0xFF0B091B),
-        primaryContainer = def.primary.copy(alpha = 0.22f),
-        onPrimaryContainer = Color(0xFFEDE9FE),
+private fun darkScheme(def: PaletteDef.Def): ColorScheme {
+    // The v2.4 surface model is flat: one ink canvas, white-ish cards lifted by a
+    // hairline and a soft shadow, and a single saturated accent per palette.
+    val accent = if (def.primary.luminance() < 0.45f) {
+        lerp(def.primary, Color.White, 0.32f)
+    } else {
+        def.primary
+    }
+    return darkColorScheme(
+        primary = accent,
+        onPrimary = Color(0xFF04211F),
+        primaryContainer = accent.copy(alpha = 0.20f),
+        onPrimaryContainer = lerp(accent, Color.White, 0.55f),
         secondary = def.secondary,
         onSecondary = Color(0xFF021B17),
-        secondaryContainer = def.secondary.copy(alpha = 0.20f),
-        onSecondaryContainer = Color(0xFFCCFBF1),
-        tertiary = def.tertiary,
-        onTertiary = Color(0xFF241600),
-        tertiaryContainer = def.tertiary.copy(alpha = 0.20f),
-        onTertiaryContainer = Color(0xFFFEF3C7),
+        secondaryContainer = def.secondary.copy(alpha = 0.18f),
+        onSecondaryContainer = lerp(def.secondary, Color.White, 0.55f),
+        tertiary = AiryOrange,
+        onTertiary = Color(0xFF2A1600),
+        tertiaryContainer = AiryOrange.copy(alpha = 0.20f),
+        onTertiaryContainer = Color(0xFFFFD9B0),
         background = NightBg,
         onBackground = NightOn,
         surface = NightSurface,
@@ -144,21 +152,27 @@ private fun darkScheme(def: PaletteDef.Def): ColorScheme =
         errorContainer = Coral.copy(alpha = 0.22f),
         onErrorContainer = Color(0xFFFFD4D0),
     )
+}
 
-private fun lightScheme(def: PaletteDef.Def): ColorScheme =
-    lightColorScheme(
-        primary = def.primaryDeep,
+private fun lightScheme(def: PaletteDef.Def): ColorScheme {
+    val accent = if (def.primaryDeep.luminance() > 0.45f) {
+        lerp(def.primaryDeep, Color.Black, 0.22f)
+    } else {
+        def.primaryDeep
+    }
+    return lightColorScheme(
+        primary = accent,
         onPrimary = Color.White,
-        primaryContainer = def.primary.copy(alpha = 0.14f),
-        onPrimaryContainer = def.primaryDeep,
-        secondary = def.secondaryDeep,
+        primaryContainer = accent.copy(alpha = 0.10f),
+        onPrimaryContainer = accent,
+        secondary = def.secondary,
         onSecondary = Color.White,
-        secondaryContainer = def.secondary.copy(alpha = 0.14f),
-        onSecondaryContainer = Color(0xFF064E3B),
-        tertiary = Color(0xFFB45309),
+        secondaryContainer = def.secondary.copy(alpha = 0.12f),
+        onSecondaryContainer = lerp(def.secondary, Color.Black, 0.35f),
+        tertiary = AiryOrange,
         onTertiary = Color.White,
-        tertiaryContainer = Amber.copy(alpha = 0.18f),
-        onTertiaryContainer = Color(0xFF451A03),
+        tertiaryContainer = AiryOrangeTint,
+        onTertiaryContainer = Color(0xFF6B3200),
         background = DayBg,
         onBackground = DayOn,
         surface = DaySurface,
@@ -172,11 +186,12 @@ private fun lightScheme(def: PaletteDef.Def): ColorScheme =
         surfaceContainerHighest = DaySurfaceHighest,
         outline = DayOutline,
         outlineVariant = DayOutlineVariant,
-        error = Color(0xFFDC2626),
+        error = Color(0xFFD93B3B),
         onError = Color.White,
-        errorContainer = Color(0xFFFEE2E2),
+        errorContainer = Color(0xFFFDE8E7),
         onErrorContainer = Color(0xFF7F1D1D),
     )
+}
 
 // ------------------------------------------------------------------ brand & dynamic adapter
 
@@ -199,25 +214,32 @@ private fun brandFor(
         isDynamic = dynamicScheme != null,
     )
 
+    val accent = if (dark) primary else lerp(primary, Color.Black, 0.12f)
     return TagBrand(
         heroStart = phaseTints.heroStart,
         heroMid = phaseTints.heroMid,
         heroEnd = phaseTints.heroEnd,
-        ringStart = lerp(primary, Color.White, 0.45f),
-        ringEnd = lerp(secondary, Color.White, 0.28f),
-        streak = tertiary,
-        success = secondary,
-        warning = tertiary,
-        priorityLow = Color(0xFF718096),
-        priorityNormal = primary,
+        ringStart = accent,
+        ringEnd = if (dark) lerp(accent, Color.White, 0.35f) else lerp(accent, Color.White, 0.18f),
+        // Amber reads as "streak" in both modes; the teal accent stays reserved
+        // for primary actions so the two never compete.
+        streak = if (dark) Color(0xFFFFB65C) else AiryOrange,
+        success = if (dark) AiryGreen else Color(0xFF199E60),
+        warning = if (dark) AiryOrange else AiryOrange,
+        priorityLow = Color(0xFF9AA0AE),
+        priorityNormal = accent,
         priorityHigh = Coral,
-        chartTrack = if (dark) NightOutlineVariant else Color(0xFFE2E8F0),
-        gridEmpty = if (dark) NightSurfaceContainer else Color(0xFFF1F5F9),
+        chartTrack = if (dark) NightOutlineVariant else Color(0xFFE7E5EE),
+        gridEmpty = if (dark) NightSurfaceContainer else Color(0xFFF1F0F6),
         onHero = Color(0xFFFFFFFF),
-        onHeroMuted = Color(0xFFE2E8F0),
-        cardBorder = if (dark) Color(0x1FFFFFFF) else Color(0x1A0F172A),
+        onHeroMuted = if (dark) Color(0xFFE2E8F0) else Color(0xFFD9F1F2),
+        cardBorder = if (dark) Color(0x14FFFFFF) else Color(0x0D000000),
         isDark = dark,
         auroraColors = phaseTints.auroraColors,
+        successSoft = if (dark) Color(0x262BB673) else AiryGreenTint,
+        warningSoft = if (dark) Color(0x26E5821E) else AiryOrangeTint,
+        neutralSoft = if (dark) NightSurfaceContainer else AiryFill,
+        ringTrack = if (dark) NightSurfaceHigh else Color(0xFFE9E7EF),
     )
 }
 
@@ -246,7 +268,7 @@ private fun chooseScheme(
 @Composable
 fun TagTheme(
     themeMode: Int = AppSettings.ThemeMode.SYSTEM,
-    paletteKey: String = AppSettings.Palettes.VIOLET,
+    paletteKey: String = AppSettings.Palettes.TEAL,
     dynamicColor: Boolean = false,
     animationSetting: AnimationSetting = AnimationSetting.AUTO,
     hapticsEnabled: Boolean = true,
@@ -455,6 +477,10 @@ internal fun lerpTagBrand(start: TagBrand, stop: TagBrand, fraction: Float): Tag
         chartTrack = lerp(start.chartTrack, stop.chartTrack, f),
         gridEmpty = lerp(start.gridEmpty, stop.gridEmpty, f),
         cardBorder = lerp(start.cardBorder, stop.cardBorder, f),
+        successSoft = lerp(start.successSoft, stop.successSoft, f),
+        warningSoft = lerp(start.warningSoft, stop.warningSoft, f),
+        neutralSoft = lerp(start.neutralSoft, stop.neutralSoft, f),
+        ringTrack = lerp(start.ringTrack, stop.ringTrack, f),
         auroraColors = List(stop.auroraColors.size) { idx ->
             val a = start.auroraColors.getOrElse(idx) { stop.auroraColors[idx] }
             lerp(a, stop.auroraColors[idx], f)
