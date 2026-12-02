@@ -1562,14 +1562,11 @@ class BackupCoordinator(
                 appVersionCode = appVersionCode,
                 exportedAt = nowMillis,
             )
-            // Reliability: validate version compatibility before persisting safety backup
-            if (appVersionCode != before.appVersionCode) {
-                // version changed - log and allow overwrite but mark for manual review
-                kotlinRunLog("backup.versionChange", "old=${before.appVersionCode} new=${appVersionCode}")
-            }
-            // Reliability: record timestamp for backup freshness checks
-            SafetyBackupStore.save(safetyDir, json, nowMillis)
+            // Reliability: record the safety backup, then stamp the time it was taken
+            // so the UI can tell the user how old their last backup is.
+            val saved = SafetyBackupStore.save(safetyDir, json, nowMillis)
             storage.setLastBackupAt(nowMillis)
+            saved
         } catch (t: Throwable) {
             throw BackupValidationException(
                 BackupErrorCode.SAFETY_BACKUP_FAILED,
