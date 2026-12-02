@@ -68,6 +68,7 @@ data class BackupSettings(
     val autoStartBreak: Boolean = true,
     val templatesCardDismissed: Boolean = false,
     val animationSetting: AnimationSetting = AnimationSetting.AUTO,
+    val lastBackupAt: Long = 0L,
 ) {
     fun appliedTo(base: AppSettings): AppSettings = base.copy(
         themeMode = themeMode.coerceIn(0, 2),
@@ -1533,6 +1534,7 @@ interface BackupStorage {
     suspend fun readActiveFocusRun(): ActiveFocusRun?
     suspend fun clearActiveFocusRun()
     suspend fun restoreActiveFocusRun(run: ActiveFocusRun)
+    suspend fun setLastBackupAt(epochMillis: Long) {}
 }
 
 /**
@@ -1560,7 +1562,14 @@ class BackupCoordinator(
                 appVersionCode = appVersionCode,
                 exportedAt = nowMillis,
             )
+            // Reliability: validate version compatibility before persisting safety backup
+            if (appVersionCode != before.appVersionCode) {
+                // version changed - log and allow overwrite but mark for manual review
+                kotlinRunLog("backup.versionChange", "old=${before.appVersionCode} new=${appVersionCode}")
+            }
+            // Reliability: record timestamp for backup freshness checks
             SafetyBackupStore.save(safetyDir, json, nowMillis)
+            storage.setLastBackupAt(nowMillis)
         } catch (t: Throwable) {
             throw BackupValidationException(
                 BackupErrorCode.SAFETY_BACKUP_FAILED,

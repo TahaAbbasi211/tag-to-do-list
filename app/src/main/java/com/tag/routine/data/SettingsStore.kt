@@ -45,6 +45,7 @@ class SettingsStore(private val context: Context) {
         val longBreakInterval = intPreferencesKey("long_break_interval")
         val autoStartBreak = booleanPreferencesKey("auto_start_break")
         val activeFocusRun = stringPreferencesKey("active_focus_run")
+        val lastBackupAt = longPreferencesKey("last_backup_at")
         val firstLaunchDate = stringPreferencesKey("first_launch_date")
         val templatesCardDismissed = booleanPreferencesKey("templates_card_dismissed")
         val animationSetting = stringPreferencesKey("animation_setting")
@@ -81,6 +82,7 @@ class SettingsStore(private val context: Context) {
                 prefs[Keys.longBreakInterval] ?: AppConstants.DEFAULT_LONG_BREAK_INTERVAL,
             ),
             autoStartBreak = prefs[Keys.autoStartBreak] ?: true,
+            lastBackupAt = prefs[Keys.lastBackupAt] ?: 0L,
             firstLaunchDate = prefs[Keys.firstLaunchDate] ?: "",
             templatesCardDismissed = prefs[Keys.templatesCardDismissed] ?: false,
             animationSetting = AnimationSetting.fromKey(prefs[Keys.animationSetting]),
@@ -120,6 +122,8 @@ class SettingsStore(private val context: Context) {
     }
 
     suspend fun setSeeded(value: Boolean) = context.settingsStore.edit { it[Keys.seeded] = value }
+
+    suspend fun setLastBackupAt(epochMillis: Long) = context.settingsStore.edit { it[Keys.lastBackupAt] = epochMillis }
 
     suspend fun setThemeMode(mode: Int) {
         context.settingsStore.edit { it[Keys.themeMode] = mode }

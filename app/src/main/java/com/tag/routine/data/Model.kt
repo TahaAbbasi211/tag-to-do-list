@@ -161,6 +161,8 @@ data class AppSettings(
     val longBreakInterval: Int = AppConstants.DEFAULT_LONG_BREAK_INTERVAL,
     /** Start the break automatically when a focus session ends. */
     val autoStartBreak: Boolean = true,
+    /** Epoch millis of last automatic/manual safety backup. 0L means never backed up. */
+    val lastBackupAt: Long = 0L,
 ) {
     object ThemeMode {
         const val SYSTEM = 0
