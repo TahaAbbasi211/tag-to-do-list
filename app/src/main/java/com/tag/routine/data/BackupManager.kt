@@ -68,6 +68,7 @@ data class BackupSettings(
     val autoStartBreak: Boolean = true,
     val templatesCardDismissed: Boolean = false,
     val animationSetting: AnimationSetting = AnimationSetting.AUTO,
+    val lastBackupAt: Long = 0L,
 ) {
     fun appliedTo(base: AppSettings): AppSettings = base.copy(
         themeMode = themeMode.coerceIn(0, 2),
@@ -1533,6 +1534,7 @@ interface BackupStorage {
     suspend fun readActiveFocusRun(): ActiveFocusRun?
     suspend fun clearActiveFocusRun()
     suspend fun restoreActiveFocusRun(run: ActiveFocusRun)
+    suspend fun setLastBackupAt(epochMillis: Long) {}
 }
 
 /**
@@ -1560,7 +1562,11 @@ class BackupCoordinator(
                 appVersionCode = appVersionCode,
                 exportedAt = nowMillis,
             )
-            SafetyBackupStore.save(safetyDir, json, nowMillis)
+            // Reliability: record the safety backup, then stamp the time it was taken
+            // so the UI can tell the user how old their last backup is.
+            val saved = SafetyBackupStore.save(safetyDir, json, nowMillis)
+            storage.setLastBackupAt(nowMillis)
+            saved
         } catch (t: Throwable) {
             throw BackupValidationException(
                 BackupErrorCode.SAFETY_BACKUP_FAILED,

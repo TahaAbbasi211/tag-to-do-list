@@ -406,6 +406,10 @@ class TagRepository(
         override suspend fun restoreActiveFocusRun(run: ActiveFocusRun) {
             settingsStore.setActiveFocusRun(run)
         }
+
+        override suspend fun setLastBackupAt(epochMillis: Long) {
+            settingsStore.setLastBackupAt(epochMillis)
+        }
     }
 
     /** Reads a live, consistent snapshot directly from Room and DataStore. */

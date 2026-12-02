@@ -1,4 +1,4 @@
-# ✅ Tag — Daily Routine & Task Planner (v2.4)
+# ✅ Tag — Daily Routine & Task Planner (v2.5)
 
 A clean and customizable Android routine and task planner with day-centric scheduling, task deadlines and reminders, editable tags, Gregorian & Solar Hijri (Jalali) calendar support, safe local JSON backup & restore, a built-in focus timer with optional Pomodoro breaks, unified Material 3 design system, optional Dynamic Color, an interactive home screen widget, full TalkBack and large-font support, tablet/landscape layouts, and full support for five languages.
 
@@ -91,6 +91,7 @@ The unit test suite (329 tests on both debug and release variants) covers the mo
 - [x] Store-readiness & polish release: Play Store exact-alarm compliance, focus-switch guard, contextual notification prompts, Latin Jalali months, variable Inter font, real SQLite migration checks & guarded GitHub Release workflow (v2.2)
 - [x] Reminder, tag-management & Pomodoro release: task deadlines and reminders, editable tags with delete confirmation, optional short/long focus breaks, and versionCode 25 (v2.3)
 - [x] Full UI overhaul: airy lavender canvas, white cards, teal accent, day-strip adherence rings, redesigned Today screen, refreshed launcher icon and versionCode 26 (v2.4)
+- [x] Reliability release: safety-backup freshness tracking (`lastBackupAt`) in DataStore with no schema change and versionCode 27 (v2.5)
 
 ## 🤝 Contributing
 
@@ -102,6 +103,9 @@ This project is licensed under the [MIT License](LICENSE).
 
 ## 📝 Changelog
 
+- **2.5**:
+  - **Backup Freshness Tracking (`Model.kt`, `BackupManager.kt`, `SettingsStore.kt`, `TagRepository.kt`)**: The app now records when the last safety backup was taken. `AppSettings` and `BackupSettings` gain a `lastBackupAt` epoch-millis field (default `0L`), persisted in DataStore rather than Room, and the `BackupStorage` contract exposes `setLastBackupAt(...)` so `BackupCoordinator` can stamp the time immediately after the automatic pre-restore safety backup is written. Older installs read the missing preference as "never backed up", and backups written by earlier versions still restore cleanly because the field is optional
+  - **Version & Compatibility**: `versionCode = 27`, `versionName = "2.5"`. No new permissions, no `INTERNET` permission, no new dependencies, no Room schema change and no migration: `Db.kt` (version 4), `app/schemas/`, the Gradle wrapper, `gradle.properties` and `AndroidManifest.xml` are all untouched. All 5 languages, Jalali calendar, RTL, Dynamic Color, LargeScreenFrame and the v2.4 airy redesign are unchanged; 329 unit tests pass and `lintRelease` reports 0 errors
 - **2.4**:
   - **Design Tokens & Theme (`Color.kt`, `Theme.kt`, `Type.kt`, `TagMetrics`, `Spacing`)**: A single airy surface model replaces the depth/gradient system: a soft lavender page canvas, white cards, one saturated accent per palette (teal by default), soft success/warning/neutral fills and a `ringTrack` tone for empty progress. New `TagMetrics` spacing (20dp gutter, 24dp card radius, 16dp control radius, 52dp buttons) and a 20dp `spacing.lg` gutter keep every tab aligned. The launcher icon, splash background and night shell were repainted to match, so the app never flashes a dark launch screen before the light UI
   - **Component System (`DesignSystem`, `PillNavBar`, `DayStrip`)**: `AppCard` is now a flat white `Surface` with a 2dp shadow, `AppButton`/`AppChip` use the new control radius, section headers are bold titles, and the floating navigation bar is a white pill with an inset selection capsule and always-outlined icons. A new `DayAdherenceStrip` draws seven 36dp adherence rings (today, perfect, partial, upcoming) with localized day letters and numbers, follows the Jalali Saturday-start week, and scrolls instead of clipping at large font scales
